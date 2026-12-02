@@ -32,7 +32,7 @@ export default function Footer() {
         </div>
 
         {/* Quick Links */}
-        <div className="flex items-center space-x-6">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           <a href="#projects" onClick={(e) => handleNavClick(e, 'projects')} className="hover:text-gray-950 dark:hover:text-white transition-colors cursor-pointer">Projects</a>
           <a href="#about" onClick={(e) => handleNavClick(e, 'about')} className="hover:text-gray-950 dark:hover:text-white transition-colors cursor-pointer">About</a>
           <a href="#skills" onClick={(e) => handleNavClick(e, 'skills')} className="hover:text-gray-950 dark:hover:text-white transition-colors cursor-pointer">Skills</a>

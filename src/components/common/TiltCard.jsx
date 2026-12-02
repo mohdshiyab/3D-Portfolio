@@ -1,12 +1,11 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 
 /**
- * Modern 3D Tilt Card Component
- * Uses Framer Motion spring physics for ultra-smooth 60/120fps GPU-accelerated 3D tilt.
- * Includes interactive specular glare and supports multi-layer 3D depth (translateZ).
+ * Interactive 3D Tilt implementation (Desktop / fine-pointer devices only).
+ * All hooks are strictly unconditional at the top level of this component.
  */
-export default function TiltCard({
+function InteractiveTiltCard({
   children,
   className = '',
   maxTilt = 8,
@@ -19,15 +18,6 @@ export default function TiltCard({
   const ref = useRef(null);
   const rectRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
-  const [canTilt, setCanTilt] = useState(true);
-
-  // Check once if device supports fine hover (desktop vs touch)
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const isTouch = window.matchMedia('(hover: none)').matches;
-      if (isTouch) setCanTilt(false);
-    }
-  }, []);
 
   // Normalized cursor coordinate [0, 1]
   const x = useMotionValue(0.5);
@@ -42,12 +32,16 @@ export default function TiltCard({
   const rotateX = useTransform(smoothY, [0, 1], [maxTilt, -maxTilt]);
   const rotateY = useTransform(smoothX, [0, 1], [-maxTilt, maxTilt]);
 
-  // Glare position percentage
+  // Glare position & gradient (always called unconditionally)
   const glareX = useTransform(smoothX, [0, 1], [0, 100]);
   const glareY = useTransform(smoothY, [0, 1], [0, 100]);
+  const glareBackground = useTransform(
+    [glareX, glareY],
+    ([gx, gy]) =>
+      `radial-gradient(circle 320px at ${gx}% ${gy}%, rgba(255, 255, 255, 0.75), transparent 70%)`
+  );
 
   const handleMouseEnter = () => {
-    if (!canTilt) return;
     setIsHovered(true);
     if (ref.current) {
       rectRef.current = ref.current.getBoundingClientRect();
@@ -55,7 +49,7 @@ export default function TiltCard({
   };
 
   const handleMouseMove = (e) => {
-    if (!canTilt || !rectRef.current) return;
+    if (!rectRef.current) return;
     const rect = rectRef.current;
     const clientX = e.clientX - rect.left;
     const clientY = e.clientY - rect.top;
@@ -77,14 +71,14 @@ export default function TiltCard({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
-      whileHover={canTilt ? { scale } : undefined}
+      whileHover={{ scale }}
       transition={{ type: 'spring', stiffness: 180, damping: 20 }}
       style={{
-        transformStyle: isHovered && canTilt ? 'preserve-3d' : 'flat',
-        rotateX: isHovered && canTilt ? rotateX : 0,
-        rotateY: isHovered && canTilt ? rotateY : 0,
-        perspective: isHovered && canTilt ? 1000 : 'none',
-        willChange: isHovered && canTilt ? 'transform' : 'auto',
+        transformStyle: isHovered ? 'preserve-3d' : 'flat',
+        rotateX: isHovered ? rotateX : 0,
+        rotateY: isHovered ? rotateY : 0,
+        perspective: isHovered ? 1000 : 'none',
+        willChange: isHovered ? 'transform' : 'auto',
       }}
       className={`relative ${className}`}
       {...props}
@@ -92,19 +86,60 @@ export default function TiltCard({
       {children}
 
       {/* Dynamic Specular Glare Reflection Sheen */}
-      {glare && canTilt && (
+      {glare && (
         <motion.div
           className="absolute inset-0 pointer-events-none rounded-[inherit] overflow-hidden transition-opacity duration-300 z-30"
           style={{
             opacity: isHovered ? glareOpacity : 0,
-            background: useTransform(
-              [glareX, glareY],
-              ([gx, gy]) =>
-                `radial-gradient(circle 320px at ${gx}% ${gy}%, rgba(255, 255, 255, 0.75), transparent 70%)`
-            ),
+            background: glareBackground,
           }}
         />
       )}
     </motion.div>
+  );
+}
+
+/**
+ * Modern 3D Tilt Card Component
+ * Automatically renders a lightweight static container on touch/mobile devices (hover: none),
+ * avoiding unnecessary motion hooks and preventing any conditional hook issues.
+ */
+export default function TiltCard({
+  children,
+  className = '',
+  maxTilt = 8,
+  scale = 1.02,
+  glare = true,
+  glareOpacity = 0.15,
+  onClick,
+  ...props
+}) {
+  const [canTilt] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return false;
+    }
+    return !window.matchMedia('(hover: none)').matches;
+  });
+
+  if (!canTilt) {
+    return (
+      <div onClick={onClick} className={`relative ${className}`} {...props}>
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    <InteractiveTiltCard
+      className={className}
+      maxTilt={maxTilt}
+      scale={scale}
+      glare={glare}
+      glareOpacity={glareOpacity}
+      onClick={onClick}
+      {...props}
+    >
+      {children}
+    </InteractiveTiltCard>
   );
 }
