@@ -1,0 +1,461 @@
+/* Scoped Orbital Skills Toolkit Stylesheet
+   Uses existing portfolio fonts (Montserrat/Oswald font-display + Inter font-sans)
+   and adapts cleanly to Dark (#050505) and Light (#ffffff) modes with #FF2A2A accent. */
+
+#skills.toolkit {
+  --skills-paper: #050505;
+  --skills-panel: #0c0c0c;
+  --skills-ink: #ffffff;
+  --skills-soft: #a1a1aa;
+  --skills-rule: rgba(255, 255, 255, 0.14);
+  --skills-hot: #ff2a2a;
+  position: relative;
+  display: grid;
+  grid-template-columns: 36% 60%;
+  align-items: center;
+  gap: 4%;
+  padding: clamp(56px, 6vw, 96px) clamp(20px, 5vw, 72px);
+  background: var(--skills-paper);
+  color: var(--skills-ink);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  scroll-margin-top: 84px;
+  overflow: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+html.light #skills.toolkit {
+  --skills-paper: #ffffff;
+  --skills-panel: #f4f4f6;
+  --skills-ink: #0e0e10;
+  --skills-soft: #52525b;
+  --skills-rule: rgba(10, 10, 12, 0.12);
+  border-top-color: rgba(0, 0, 0, 0.06);
+}
+
+#skills.toolkit .skills-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: clamp(11px, 0.95vw, 15px);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--skills-soft);
+}
+
+#skills.toolkit .skills-eyebrow::before {
+  content: "";
+  width: 2.8em;
+  height: 2.5px;
+  background: var(--skills-hot);
+  flex-shrink: 0;
+}
+
+#skills.toolkit .skills-display {
+  font-family: 'Montserrat', 'Oswald', 'Impact', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  font-size: clamp(46px, 7.2vw, 128px);
+  margin: 1.4vw 0 2.1vw;
+  color: var(--skills-ink);
+}
+
+#skills.toolkit .skills-display span {
+  color: var(--skills-hot);
+}
+
+#skills.toolkit .skillKeys {
+  display: grid;
+}
+
+#skills.toolkit .skillKeys button {
+  border-top: 1px solid var(--skills-rule);
+  display: flex;
+  align-items: center;
+  gap: 1.4vw;
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(18px, 1.95vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  padding: 0.52em 0;
+  text-align: left;
+  color: var(--skills-ink);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.25s ease, padding-left 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#skills.toolkit .skillKeys button:last-child {
+  border-bottom: 1px solid var(--skills-rule);
+}
+
+#skills.toolkit .skillKeys small,
+#skills.toolkit .skillKeys button span {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 500;
+  font-size: clamp(11px, 0.88vw, 15px);
+  color: var(--skills-soft);
+}
+
+#skills.toolkit .skillKeys button span {
+  margin-left: auto;
+}
+
+#skills.toolkit .skillKeys button[aria-pressed="true"],
+#skills.toolkit .skillKeys button[aria-pressed="true"] small,
+#skills.toolkit .skillKeys button[aria-pressed="true"] span,
+#skills.toolkit .skillKeys button:hover {
+  color: var(--skills-hot);
+}
+
+#skills.toolkit .skillKeys button[aria-pressed="true"] {
+  padding-left: 0.9vw;
+  border-top-color: var(--skills-hot);
+}
+
+/* Right Orbital Sky */
+#skills.toolkit .sky {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+#skills.toolkit .sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(rgba(160, 160, 170, 0.32) 0.8px, transparent 0.9px) 0 0 / 18px 18px;
+  mask-image: radial-gradient(ellipse, rgba(0, 0, 0, 0.6), transparent 74%);
+  -webkit-mask-image: radial-gradient(ellipse, rgba(0, 0, 0, 0.6), transparent 74%);
+  z-index: -1;
+}
+
+#skills.toolkit .pauseRing {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 1px solid var(--skills-rule);
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--skills-ink);
+  background: var(--skills-panel);
+  cursor: pointer;
+  z-index: 3;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+#skills.toolkit .pauseRing:hover {
+  color: var(--skills-hot);
+  border-color: var(--skills-hot);
+}
+
+#skills.toolkit .pauseRing svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+#skills.toolkit .orbitField {
+  width: min(100%, 78svh, 800px);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  position: relative;
+  --period: 63s;
+}
+
+#skills.toolkit .ringLine,
+#skills.toolkit .rotor,
+#skills.toolkit .spoke {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+#skills.toolkit .ringLine {
+  inset: 11.5%;
+  border: 1px solid var(--skills-rule);
+}
+
+#skills.toolkit .ringLine.inner {
+  inset: 21%;
+  border-style: dashed;
+  animation: skills-circleBack 110s linear infinite;
+}
+
+#skills.toolkit .ringLine.inner::before,
+#skills.toolkit .ringLine.inner::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1.1cqw;
+  height: 1.1cqw;
+  background: var(--skills-hot);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+#skills.toolkit .ringLine.inner::after {
+  left: 100%;
+}
+
+#skills.toolkit .spoke {
+  transform: rotate(var(--angle));
+}
+
+#skills.toolkit .rotor {
+  animation: skills-circleForward var(--period) linear infinite;
+  z-index: 2;
+}
+
+#skills.toolkit .counter {
+  position: absolute;
+  left: 50%;
+  top: 11.5%;
+  width: 0;
+  height: 0;
+  animation: skills-circleBack var(--period) linear infinite;
+}
+
+#skills.toolkit .arrival {
+  width: 0;
+  height: 0;
+  transform: rotate(calc(-1 * var(--angle)));
+}
+
+#skills.toolkit .satellite {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  width: 17cqw;
+  left: -8.5cqw;
+  top: -5.5cqw;
+  pointer-events: auto;
+  background: transparent;
+  cursor: pointer;
+  color: var(--skills-ink);
+}
+
+#skills.toolkit .satellite span {
+  width: 11cqw;
+  height: 11cqw;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--skills-panel);
+  border: 1px solid var(--skills-rule);
+  transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
+}
+
+#skills.toolkit .satellite b {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(9px, 2.05cqw, 16px);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-weight: 600;
+  margin-top: 0.85cqw;
+  text-shadow: 0 1px 3px var(--skills-paper);
+}
+
+#skills.toolkit .satellite:is(:hover, :focus-visible, [data-active="true"]) span {
+  border-color: var(--skills-hot);
+  transform: translateY(-0.6cqw) scale(1.09);
+  box-shadow: 0 0 3cqw rgba(255, 42, 42, 0.25);
+}
+
+#skills.toolkit .satellite:is(:hover, :focus-visible, [data-active="true"]) b {
+  color: var(--skills-hot);
+}
+
+#skills.toolkit .orbitField :is(img, svg) {
+  width: 6cqw;
+  height: 6cqw;
+  object-fit: contain;
+  color: var(--skills-hot);
+}
+
+#skills.toolkit .orbitField :is(.mark-express, .mark-github-icon, .mark-vercel-icon, .mark-vapi-icon, .mark-aws) {
+  filter: brightness(0) invert(1);
+}
+
+#skills.toolkit .orbitField .mark-nextjs-icon {
+  filter: none;
+  background: #ffffff;
+  border-radius: 50%;
+  outline: 1px solid #ffffff;
+}
+
+#skills.toolkit .orbitField .mark-mysql-icon {
+  filter: brightness(1.85);
+}
+
+#skills.toolkit .orbitField .mark-redux,
+#skills.toolkit .orbitField .mark-mongoose {
+  filter: brightness(1.42);
+}
+
+html.light #skills.toolkit .orbitField :is(.mark-express, .mark-github-icon, .mark-vercel-icon, .mark-vapi-icon, .mark-aws, .mark-mysql-icon, .mark-redux, .mark-mongoose) {
+  filter: none;
+}
+
+#skills.toolkit .focusMark {
+  position: absolute;
+  inset: 26%;
+  display: grid;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+#skills.toolkit .focusMark > div {
+  animation: skills-markIn 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+#skills.toolkit .focusMark :is(img, svg) {
+  width: 13cqw;
+  height: 13cqw;
+  margin: auto;
+}
+
+#skills.toolkit .focusMark h3 {
+  font-family: 'Montserrat', 'Oswald', 'Impact', sans-serif;
+  font-size: clamp(13px, 4cqw, 34px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin: 2cqw 0 1cqw;
+  color: var(--skills-ink);
+}
+
+#skills.toolkit .focusMark p {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(10px, 2.25cqw, 17px);
+  line-height: 1.3;
+  text-wrap: balance;
+  max-width: 38cqw;
+  margin: auto;
+  color: var(--skills-soft);
+}
+
+#skills.toolkit .focusMark .mark-react {
+  animation: skills-circleForward 19s linear infinite;
+}
+
+#skills.toolkit.in-view .satellite {
+  animation: skills-logoIn 0.65s cubic-bezier(0.19, 0.92, 0.28, 1.22) var(--delay) both;
+}
+
+#skills.toolkit .sky.still :is(.counter, .rotor, .inner, .mark-react),
+#skills.toolkit .orbitField:has(.satellite:hover, .satellite:focus-visible) :is(.counter, .rotor, .inner) {
+  animation-play-state: paused;
+}
+
+@keyframes skills-circleForward {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes skills-circleBack {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes skills-logoIn {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.24) rotate(-55deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes skills-markIn {
+  from {
+    opacity: 0;
+    transform: scale(0.7) translateY(12px);
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 820px) {
+  #skills.toolkit {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 56px 20px;
+  }
+  #skills.toolkit .skills-display {
+    margin: 14px 0 22px;
+  }
+  #skills.toolkit .skillKeys {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  #skills.toolkit .skillKeys button,
+  #skills.toolkit .skillKeys button:last-child {
+    justify-content: center;
+    border-radius: 22px;
+    border: 1px solid var(--skills-rule);
+    padding: 9px 4px;
+    font-size: clamp(12px, 3.3vw, 16px);
+    letter-spacing: -0.02em;
+  }
+  #skills.toolkit .skillKeys button[aria-pressed="true"] {
+    padding-left: 4px;
+    color: #ffffff;
+    background: #ff2a2a;
+    border-color: #ff2a2a;
+  }
+  #skills.toolkit .skillKeys button span,
+  #skills.toolkit .skillKeys button small {
+    display: none;
+  }
+  #skills.toolkit .orbitField {
+    width: min(100%, 550px);
+  }
+  #skills.toolkit .pauseRing {
+    width: 34px;
+    height: 34px;
+  }
+  #skills.toolkit .satellite {
+    top: -6cqw;
+  }
+  #skills.toolkit .satellite span {
+    width: 12cqw;
+    height: 12cqw;
+  }
+  #skills.toolkit .satellite b {
+    font-size: clamp(9px, 2.5cqw, 14px);
+  }
+  #skills.toolkit .orbitField .satellite :is(img, svg) {
+    height: 7.2cqw;
+    width: 7.2cqw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #skills.toolkit .pauseRing {
+    display: none;
+  }
+  #skills.toolkit .counter,
+  #skills.toolkit .rotor,
+  #skills.toolkit .ringLine.inner,
+  #skills.toolkit .focusMark .mark-react,
+  #skills.toolkit.in-view .satellite {
+    animation: none !important;
+  }
+}
