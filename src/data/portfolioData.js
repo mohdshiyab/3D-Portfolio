@@ -1,8 +1,7 @@
 // Portfolio Data for Mohammad Shiyabuddeen
 // Single source of truth containing all updated data, links, and assets.
 
-import heroPortrait from '../assets/photos/hero-portrait-feathered.webp';
-import heroPortraitMobile from '../assets/photos/hero-portrait-mobile.webp';
+import heroPortrait from '../assets/photos/hero-portrait-cutout.webp';
 import skillsPortrait from '../assets/photos/skills-portrait-new.webp';
 import quotePortrait from '../assets/photos/quote-portrait.webp';
 import workspacePortrait from '../assets/photos/workspace-portrait.webp';
@@ -57,7 +56,7 @@ export const HERO_DATA = {
   scriptMotto: "Build Learn Create Repeat",
   taglinePrompt: "Let's build something amazing together.",
   portrait: heroPortrait,
-  portraitMobile: heroPortraitMobile,
+  skillsPhoto: skillsPortrait,
 };
 
 export const ABOUT_DATA = {

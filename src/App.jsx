@@ -130,7 +130,7 @@ export default function App() {
 
   return (
     <AppErrorBoundary>
-      <div className="relative min-h-screen bg-white dark:bg-[#050505] text-gray-900 dark:text-white selection:bg-[#FF2A2A] selection:text-white overflow-x-hidden transition-colors duration-300">
+      <div className="relative min-h-screen bg-white dark:bg-[#050505] text-gray-900 dark:text-white selection:bg-[#FF2A2A] selection:text-white overflow-x-clip transition-colors duration-300">
         {/* Filmic Tactile Noise / Grain Texture */}
         <NoiseOverlay />
 
