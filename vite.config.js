@@ -15,10 +15,33 @@ export default defineConfig(({ mode }) => {
           server.middlewares.use('/api/chat', async (req, res) => {
             if (req.method === 'POST') {
               let body = '';
-              req.on('data', (chunk) => {
-                body += chunk;
+              let aborted = false;
+
+              req.on('error', () => {
+                aborted = true;
+                if (!res.headersSent) {
+                  res.statusCode = 400;
+                  res.setHeader('Content-Type', 'application/json');
+                  res.end(JSON.stringify({ error: 'Invalid request stream' }));
+                }
               });
+
+              req.on('data', (chunk) => {
+                if (aborted) return;
+                body += chunk;
+                if (body.length > 65536) {
+                  aborted = true;
+                  if (!res.headersSent) {
+                    res.statusCode = 413;
+                    res.setHeader('Content-Type', 'application/json');
+                    res.end(JSON.stringify({ error: 'Payload too large' }));
+                  }
+                  req.destroy();
+                }
+              });
+
               req.on('end', async () => {
+                if (aborted) return;
                 try {
                   req.body = JSON.parse(body || '{}');
                   const { default: handler } = await import('./api/chat.js');
@@ -36,14 +59,19 @@ export default defineConfig(({ mode }) => {
                     },
                   };
                   await handler(req, mockRes);
-                } catch (err) {
-                  res.statusCode = 500;
-                  res.setHeader('Content-Type', 'application/json');
-                  res.end(JSON.stringify({ error: 'Server error' }));
+                } catch {
+                  if (!res.headersSent) {
+                    res.statusCode = 500;
+                    res.setHeader('Content-Type', 'application/json');
+                    res.end(JSON.stringify({ error: 'Server error' }));
+                  }
                 }
               });
             } else if (req.method === 'OPTIONS') {
-              res.setHeader('Access-Control-Allow-Origin', '*');
+              const origin = req.headers.origin;
+              if (origin) {
+                res.setHeader('Access-Control-Allow-Origin', origin);
+              }
               res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
               res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
               res.statusCode = 200;

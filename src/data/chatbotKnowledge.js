@@ -2,18 +2,7 @@
 // Single source of truth for the conversational portfolio assistant.
 // Strictly aligned with his verified background, latest resume, and official knowledge base.
 
-import {
-  PERSONAL_INFO,
-  ABOUT_DATA,
-  SKILLS_DATA,
-  FEATURED_PROJECT,
-  PROJECTS_LIST,
-  HACKATHONS_DATA,
-  EXPERIENCE_DATA,
-  EDUCATION_DATA,
-  CERTIFICATIONS_DATA,
-  TESTIMONIAL,
-} from './portfolioData.js';
+import { PERSONAL_INFO, FEATURED_PROJECT } from './portfolioData.js';
 
 // --- Action Buttons Helpers ---
 const contactActions = () => [
@@ -60,15 +49,14 @@ const formatUniversalSummary = () =>
   `**Looking for:** Full Stack Developer, Data Engineering, and Backend/AI roles (Bengaluru office or remote).`;
 
 const formatStellappsExperience = () =>
-  `💼 **Data Engineering Intern — Stellapps Technologies Private Limited**\n` +
+  `💼 **Data Engineer Trainee / Data Engineering Intern — Stellapps Technologies Private Limited**\n` +
   `📍 Bengaluru, India · Oct 2026 – Present\n\n` +
   `**Core Responsibilities & Impact:**\n` +
-  `• Engineered and maintained production PostgreSQL database schemas, tables, constraints, indexing, and relational data models on Linux servers.\n` +
-  `• Authored optimized SQL queries using multi-table JOINs, filtering, sorting, and aggregations to retrieve and analyze structured dairy supply data.\n` +
-  `• Executed high-volume batch data ingestion and migration using PostgreSQL \\copy utilities, validating schema consistency across datasets.\n` +
-  `• Built and executed automated ETL transformation workflows with Pentaho Data Integration (PDI) to sync data between PostgreSQL databases.\n` +
-  `• Configured Linux shell scripts and cron jobs to automate scheduled database routines, backups, and operational data pipelines.\n` +
-  `• Worked with database connectivity, data warehousing workflows, and structured data processing.`;
+  `• Migrated and tested ETL workflows from Pentaho Data Integration (PDI 9.1) to **Apache Hop 2.19.0** across ActiSens, Insurance, Mookyc, Traceability, Dairy Tales, and SmartFarms (benchmarking **1.78M+ rows in 63.9s vs. 334s** in Pentaho).\n` +
+  `• Engineered PostgreSQL schemas, constraints, indexing, and SQL queries with JOINs, CTEs, CASE, Upserts, and bulk \\copy ingestion.\n` +
+  `• Configured Apache Hop with OpenJDK 21 on Ubuntu Linux using Cron scheduling, shell scripts, and email alerts.\n` +
+  `• Evaluated Dockerized Apache Hop (Hop Web, Hop Server, Hop Run) with volume mounts and \`\${PROJECT_HOME}\` portability.\n` +
+  `• Built Python test automation using **Selenium, Robot Framework, ADB, and openpyxl**, plus Postman API & data reconciliation scripts.`;
 
 const formatAllExperience = () =>
   `💼 **Professional Experience & Internships:**\n\n` +
@@ -148,12 +136,12 @@ const formatLiveConnect = () =>
 
 const formatSkills = () =>
   `🛠️ **Mohammad Shiyabuddeen's Technical Stack:**\n\n` +
-  `• **Languages**: JavaScript (ES6+), Python, SQL, C, C++, HTML5, CSS3\n` +
-  `• **Frontend**: React.js, Next.js 14, Tailwind CSS, Redux, Zustand, DaisyUI, Bootstrap\n` +
-  `• **Backend & APIs**: Node.js, Express.js, RESTful APIs, JWT Authentication, Socket.IO, WebRTC\n` +
-  `• **AI Integration**: Google Gemini API, Vapi AI (Voice Synthesis), AssemblyAI (Speech-to-Text)\n` +
-  `• **Databases & Data Engineering**: PostgreSQL, MongoDB, Mongoose, Pentaho Data Integration (PDI), Linux, Shell Commands, Cron Jobs, CSV Import/Export (\\copy), ETL Pipelines\n` +
-  `• **Tools & DevOps**: Microsoft Excel (Advanced formulas, XLOOKUP, PivotTables), Docker, Git, GitHub, Postman, Vercel, Render, Cloudinary, Figma\n` +
+  `• **Languages**: JavaScript (ES6+), TypeScript, Python, SQL, C, C++, HTML5, CSS3\n` +
+  `• **Frontend**: React.js, Next.js 14, Tailwind CSS, Redux Toolkit, Zustand, DaisyUI, Bootstrap\n` +
+  `• **Backend & APIs**: Node.js, Express.js, FastAPI, SQLAlchemy, RESTful APIs, JWT Authentication, Socket.IO, WebRTC\n` +
+  `• **AI Integration**: Google Gemini API, LangGraph, Groq LLM, Vapi AI (Voice Synthesis), AssemblyAI (Speech-to-Text)\n` +
+  `• **Databases & Data Engineering**: PostgreSQL, MongoDB, MySQL, Mongoose, Drizzle ORM, Apache Hop (2.19.0), Pentaho (PDI), Linux, Shell Commands, Cron Jobs, CSV Bulk \\copy, ETL Pipelines\n` +
+  `• **QA, Tools & DevOps**: Docker, Python Selenium, Robot Framework, ADB, openpyxl, Git, GitHub, Postman, Vercel, Render, Cloudinary, Figma, Microsoft Excel\n` +
   `• **Creative**: Canva, Adobe Premiere Pro, Videography, Video Editing, UI/UX Design`;
 
 const formatHackathons = () =>
@@ -472,6 +460,22 @@ const TOPICS = [
     ],
   },
 
+  // 14.5 AI-First HCP CRM
+  {
+    id: 'hcp-crm',
+    keywords: [
+      'hcp', 'crm', 'hcp crm', 'langgraph', 'groq', 'fastapi', 'sqlalchemy', 'pharma'
+    ],
+    response: () =>
+      `🧠 **AI-First HCP CRM — Log Interaction Module**\n\n` +
+      `An AI-powered Healthcare Professional (HCP) CRM module enabling pharmaceutical field reps to log interactions via structured form or conversational AI.\n\n` +
+      `• Extracts structured fields from natural language, summarizes calls, manages history, and suggests follow-ups.\n\n` +
+      `**Stack**: React, Redux Toolkit, FastAPI, LangGraph, Groq LLM, SQLAlchemy.`,
+    actions: () => [
+      { label: 'HCP CRM GitHub', href: 'https://github.com/mohdshiyab/hcp-crm' },
+    ],
+  },
+
   // 15. All Projects Overview
   {
     id: 'projects',
@@ -482,9 +486,10 @@ const TOPICS = [
     response: () =>
       `Here are the primary applications Mohammad has engineered:\n\n` +
       `• **Automated Health Management System (Healix)**: AI Doctor, Gemini API, Vapi voice, WebRTC telemedicine\n` +
+      `• **AI-First HCP CRM**: Conversational AI logging with React, FastAPI, LangGraph & Groq LLM\n` +
       `• **NextGen-Hire**: Collaborative technical interview platform with code editor & WebRTC video\n` +
       `• **LiveConnect (ChatPulse)**: Real-time chat & media platform with Socket.IO & Cloudinary\n` +
-      `• **Aurum Estates**: Full-stack real estate platform built during MERN internship\n` +
+      `• **Real Estate Portal (Aurum Estates)**: Full-stack property platform built during MERN internship\n` +
       `• **Service-Hub**: On-demand home services with location mapping & WebRTC\n` +
       `• **Binance Futures Trading Bot**: Python CLI automated order bot on USDT-M testnet\n\n` +
       `All repositories and live demos are available on his GitHub!`,
@@ -614,12 +619,11 @@ const TOPICS = [
   // 26. Honest Scope / Boundaries
   {
     id: 'honesty-check',
-    keywords: ['langchain', 'spring boot', 'flutter', 'react native', 'reinforcement learning'],
+    keywords: ['spring boot', 'flutter', 'react native', 'reinforcement learning', 'langchain', 'rag'],
     response: () =>
       `Mohammad believes in 100% transparency about his technical scope:\n\n` +
-      `• His primary backend and full-stack expertise is in JavaScript/TypeScript (Node.js/Express/React) and SQL/PostgreSQL.\n` +
-      `• He does not claim production Java Spring Boot, mobile app frameworks (Flutter/React Native), or LangChain/RAG agent architectures.\n` +
-      `• For testing, he uses Postman, manual verification, and browser debugging rather than formal automated test suites.`,
+      `• His core production engineering spans **JavaScript/TypeScript** (React, Next.js, Node.js, Express), **Python** (FastAPI, Selenium, Robot Framework), and **PostgreSQL / ETL** (Apache Hop, Pentaho PDI).\n` +
+      `• For AI workflows, he has built with Gemini API, Vapi AI, AssemblyAI, **LangGraph**, and **Groq LLM** (` + "`hcp-crm`" + `), while avoiding overclaiming custom vector RAG pipelines or Spring Boot / Flutter mobile frameworks.`,
   },
 
   // 27. Resume & Download
@@ -681,7 +685,7 @@ const getUniversalAnswer = (query) => {
       `• **Featured Project:** Automated Health Management System (Healix) with WebRTC & AI triage\n` +
       `• **Other Projects:** NextGen-Hire, LiveConnect, Service-Hub\n` +
       `• **Technical Stack:** React, Next.js, Node.js, Python, PostgreSQL, REST APIs\n` +
-      `• **Hackathons:** Double First Prize at Srinathon 2025\n` +
+      `• **Hackathons:** Double First Prize at SRINATHON 2.0 (~300 competing teams)\n` +
       `• **Contact:** Email, LinkedIn, or download his résumé\n\n` +
       `What would you like to explore?`,
     actions: contactActions(),

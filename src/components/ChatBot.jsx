@@ -22,7 +22,7 @@ function FormattedMessage({ text }) {
     // Clean stray trailing asterisk like "Engineering*"
     const cleanStr = str.replace(/([a-zA-Z0-9\)])\*(?!\*)/g, '$1');
 
-    const regex = /(\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s<]+|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`)/g;
+    const regex = /(\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/resume\/)[^\s)]+)\)|https?:\/\/[^\s<]+|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`)/g;
     const parts = [];
     let lastIdx = 0;
     let match;
@@ -34,19 +34,20 @@ function FormattedMessage({ text }) {
       const token = match[0];
 
       if (token.startsWith('[') && token.includes('](')) {
-        const linkMatch = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+        const linkMatch = token.match(/^\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/resume\/)[^\s)]+)\)$/);
         if (linkMatch) {
           const [, label, url] = linkMatch;
+          const isExternal = url.startsWith('http');
           parts.push(
             <a
               key={match.index}
               href={url}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={isExternal ? '_blank' : undefined}
+              rel={isExternal ? 'noopener noreferrer' : undefined}
               className="inline-flex items-center gap-1 font-semibold text-[#FF5555] hover:text-white underline underline-offset-2 decoration-[#FF2A2A]/70 hover:decoration-white transition-colors"
             >
               <span>{label}</span>
-              <ExternalLink className="w-3 h-3 shrink-0" />
+              {isExternal && <ExternalLink className="w-3 h-3 shrink-0" />}
             </a>
           );
         } else {
@@ -200,13 +201,14 @@ export default function ChatBot() {
     const trimmed = text.trim();
     if (!trimmed || isTyping) return;
 
+    const historySnapshot = messages;
     const userMsg = { sender: 'user', text: trimmed };
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setIsTyping(true);
 
     try {
-      const response = await askAI(messages, trimmed);
+      const response = await askAI(historySnapshot, trimmed);
       setMessages((prev) => [
         ...prev,
         {
@@ -257,12 +259,9 @@ export default function ChatBot() {
         <div
           role="dialog"
           aria-label="Portfolio chat assistant"
-          data-lenis-prevent="true"
-          data-lenis-prevent-wheel="true"
-          data-lenis-prevent-touch="true"
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
-          className="fixed z-[65] bottom-[92px] sm:bottom-24 right-4 left-4 sm:left-auto sm:right-6 sm:w-[380px] h-[70vh] max-h-[560px] rounded-2xl border border-white/10 bg-[#0a0a0a]/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden animate-[fadeIn_0.25s_ease-out] overscroll-contain"
+          className="fixed z-[65] bottom-[88px] sm:bottom-24 right-4 left-4 sm:left-auto sm:right-6 sm:w-[380px] h-[70dvh] max-h-[calc(100dvh-7rem)] sm:max-h-[560px] rounded-2xl border border-white/10 bg-[#0a0a0a]/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden animate-[fadeIn_0.25s_ease-out] overscroll-contain"
         >
           {/* Header */}
           <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/10 bg-white/[0.02] shrink-0 select-none">
@@ -295,9 +294,6 @@ export default function ChatBot() {
           {/* Messages */}
           <div
             ref={scrollRef}
-            data-lenis-prevent="true"
-            data-lenis-prevent-wheel="true"
-            data-lenis-prevent-touch="true"
             onWheel={(e) => e.stopPropagation()}
             onTouchMove={(e) => e.stopPropagation()}
             className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4"

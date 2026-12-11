@@ -216,8 +216,8 @@ html.light .to-black {
   --tw-gradient-to: #f4f4f6 var(--tw-gradient-to-position) !important;
 }
 
-/* Text colors */
-html.light .text-white { color: #0e0e10 !important; }
+/* Text colors (preserve white text inside solid red CTA buttons/badges in Light Mode) */
+html.light .text-white:not([class*="bg-[#FF2A2A]"]):not([class*="from-[#FF2A2A]"]) { color: #0e0e10 !important; }
 html.light .text-white\/90 { color: rgba(14, 14, 16, 0.9) !important; }
 html.light .text-white\/70 { color: rgba(14, 14, 16, 0.7) !important; }
 html.light .text-gray-200 { color: #202026 !important; }

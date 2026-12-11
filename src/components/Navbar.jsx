@@ -26,6 +26,15 @@ export default function Navbar({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
   const navLinks = [
     { name: 'Home', href: '#home' },
     { name: 'Projects', href: '#projects' },
@@ -71,7 +80,11 @@ export default function Navbar({
         {/* Desktop Nav Links */}
         <nav className="hidden md:flex items-center space-x-1 lg:space-x-1.5 bg-black/60 px-2 py-1.5 rounded-full border border-white/10 backdrop-blur-md shadow-2xl">
           {navLinks.map((link) => {
-            const isActive = activeSection === link.href.replace('#', '');
+            const target = link.href.replace('#', '');
+            const isActive =
+              target === 'projects'
+                ? activeSection === 'projects' || activeSection === 'featured-project'
+                : activeSection === target;
             return (
               <a
                 key={link.name}
@@ -133,7 +146,8 @@ export default function Navbar({
           {/* Mobile Menu Toggle Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Open Navigation Menu"
+            aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+            aria-expanded={mobileMenuOpen}
             className="md:hidden p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 border border-black/10 dark:border-white/15"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -170,7 +184,11 @@ export default function Navbar({
 
           <div className="flex flex-col space-y-2">
             {navLinks.map((link) => {
-              const isActive = activeSection === link.href.replace('#', '');
+              const target = link.href.replace('#', '');
+              const isActive =
+                target === 'projects'
+                  ? activeSection === 'projects' || activeSection === 'featured-project'
+                  : activeSection === target;
               return (
                 <a
                   key={link.name}
@@ -178,8 +196,8 @@ export default function Navbar({
                   onClick={(e) => handleNavClick(e, link.href)}
                   className={`flex items-center justify-between px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#FF2A2A]/10 text-white border-l-2 border-[#FF2A2A]'
-                      : 'text-gray-400 hover:bg-white/5 hover:text-white'
+                      ? 'bg-[#FF2A2A]/10 text-gray-950 dark:text-white border-l-2 border-[#FF2A2A]'
+                      : 'text-gray-600 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/5 hover:text-gray-950 dark:hover:text-white'
                   }`}
                 >
                   <span>{link.name}</span>

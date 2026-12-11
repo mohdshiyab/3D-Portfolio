@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   X, 
@@ -11,13 +11,19 @@ import {
   Award, 
   Database, 
   Zap, 
-  GraduationCap, 
-  ExternalLink 
+  GraduationCap
 } from 'lucide-react';
 import { PERSONAL_INFO } from '../../data/portfolioData';
 
 export default function RecruiterModal({ isOpen, onClose }) {
   const [copied, setCopied] = useState(false);
+  const copiedTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -35,10 +41,15 @@ export default function RecruiterModal({ isOpen, onClose }) {
     }
   }, [isOpen, onClose]);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(PERSONAL_INFO.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard?.writeText(PERSONAL_INFO.email);
+      setCopied(true);
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard API unavailable
+    }
   };
 
   const handleDownloadResume = () => {
@@ -50,12 +61,13 @@ export default function RecruiterModal({ isOpen, onClose }) {
     document.body.removeChild(link);
   };
 
-  if (!isOpen) return null;
-
   return (
     <AnimatePresence>
+      {isOpen && (
       <div
-        data-lenis-prevent="true"
+        role="dialog"
+        aria-modal="true"
+        aria-label="30-Second Recruiter Fast-Track"
         onClick={onClose}
         className="fixed inset-0 z-[80] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain animate-in fade-in duration-200"
       >
@@ -118,7 +130,7 @@ export default function RecruiterModal({ isOpen, onClose }) {
                 <span className="text-xs font-mono font-bold uppercase tracking-wider">Data Engineering at Scale</span>
               </div>
               <p className="text-xs text-gray-700 dark:text-gray-300 font-light leading-relaxed">
-                Hands-on at <strong>Stellapps Technologies</strong> managing PostgreSQL Linux clusters, writing high-performance SQL, running Pentaho PDI ETL workflows, and cron database automation.
+                At <strong>Stellapps Technologies</strong> managing PostgreSQL Linux clusters, migrating Pentaho PDI to Apache Hop 2.19 (1.78M+ rows in 63.9s vs. 334s), Dockerized ETL, and Python/Selenium automation.
               </p>
             </div>
 
@@ -129,7 +141,7 @@ export default function RecruiterModal({ isOpen, onClose }) {
                 <span className="text-xs font-mono font-bold uppercase tracking-wider">+25% Frontend Performance</span>
               </div>
               <p className="text-xs text-gray-700 dark:text-gray-300 font-light leading-relaxed">
-                Shipped production MERN features at <strong>SuprMentr</strong> with audited 25% performance boosts; built real-time WebRTC communications and AI diagnostics.
+                Shipped production MERN features at <strong>SuprMentr</strong> with audited 25% performance boosts; built real-time WebRTC communications and LangGraph/Gemini AI apps.
               </p>
             </div>
 
@@ -140,7 +152,7 @@ export default function RecruiterModal({ isOpen, onClose }) {
                 <span className="text-xs font-mono font-bold uppercase tracking-wider">Double First Prize Winner</span>
               </div>
               <p className="text-xs text-gray-700 dark:text-gray-300 font-light leading-relaxed">
-                Co-led the winning team at <strong>Srinathon 2025</strong> out of 100+ teams, winning both sponsored tracks with fully functional prototypes and live demonstrations.
+                Co-led the winning team at <strong>SRINATHON 2.0</strong> against ~300 teams, winning both sponsored tracks with live full-stack prototypes.
               </p>
             </div>
 
@@ -164,17 +176,17 @@ export default function RecruiterModal({ isOpen, onClose }) {
             <div className="flex flex-wrap gap-1.5">
               {[
                 'PostgreSQL',
+                'Apache Hop',
                 'React.js',
                 'Next.js',
                 'Node.js',
-                'Python',
-                'Pentaho PDI (ETL)',
-                'Linux & Shell',
+                'FastAPI',
+                'Python / Selenium',
+                'LangGraph',
                 'WebRTC',
                 'Gemini AI API',
-                'Tailwind CSS',
                 'Docker',
-                'Git & GitHub'
+                'Linux & Shell'
               ].map((tech) => (
                 <span
                   key={tech}
@@ -230,6 +242,7 @@ export default function RecruiterModal({ isOpen, onClose }) {
           </div>
         </motion.div>
       </div>
+      )}
     </AnimatePresence>
   );
 }

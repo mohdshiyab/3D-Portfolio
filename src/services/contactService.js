@@ -35,7 +35,7 @@ export async function saveContactMessage({ name, email, subject, message }) {
   // 2. Validate and sanitize input fields
   const cleanName = sanitizeText(name).slice(0, 100);
   const cleanEmail = (email || '').trim().toLowerCase().slice(0, 120);
-  const cleanSubject = sanitizeText(subject || 'General Inquiry').slice(0, 150);
+  const cleanSubject = sanitizeText(subject).slice(0, 150) || 'General Inquiry';
   const cleanMessage = sanitizeText(message).slice(0, 2000);
 
   if (!cleanName || cleanName.length < 2) {

@@ -1,13 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ExternalLink, Github, X, Sparkles, Layers } from 'lucide-react';
+import { ExternalLink, Github, X, Layers } from 'lucide-react';
 import { PROJECTS_LIST } from '../data/portfolioData';
-import MagneticButton from './common/MagneticButton';
 import MaskedReveal from './common/MaskedReveal';
 
-export default function Projects() {
+export default function Projects({ externalProject = null, onClearExternalProject }) {
   const [activeTab, setActiveTab] = useState('All');
   const [selectedProject, setSelectedProject] = useState(null);
+
+  useEffect(() => {
+    if (externalProject) {
+      setActiveTab('All');
+      setSelectedProject(externalProject);
+      onClearExternalProject?.();
+    }
+  }, [externalProject, onClearExternalProject]);
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedProject]);
 
   const categories = ['All', 'Full Stack', 'AI & Tools', 'Web3 & Cloud'];
 
@@ -169,7 +189,9 @@ export default function Projects() {
         <AnimatePresence>
           {selectedProject && (
             <motion.div
-              data-lenis-prevent="true"
+              role="dialog"
+              aria-modal="true"
+              aria-label={selectedProject.title}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -228,7 +250,20 @@ export default function Projects() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-black/10 dark:border-white/10 flex items-center justify-end space-x-3">
+                <div className="pt-4 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-end gap-3">
+                  {selectedProject.liveDemo && (
+                    <motion.a
+                      whileHover={{ scale: 1.04 }}
+                      whileTap={{ scale: 0.96 }}
+                      href={selectedProject.liveDemo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl border border-black/10 dark:border-white/20 bg-gray-100 dark:bg-white/5 text-gray-900 dark:text-white text-xs font-semibold hover:border-[#FF2A2A] hover:text-[#FF2A2A] transition-colors"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      <span>Live Demo</span>
+                    </motion.a>
+                  )}
                   <motion.a
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.96 }}

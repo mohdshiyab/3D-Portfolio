@@ -34,24 +34,15 @@ export default function CommandPalette({
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+  const copiedTimerRef = useRef(null);
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
-  // Keyboard shortcut listener for Cmd+K / Ctrl+K
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        if (isOpen) {
-          onClose();
-        } else {
-          // Open palette
-        }
-      }
+    return () => {
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, []);
 
   // Handle focus and escape key
   useEffect(() => {
@@ -87,10 +78,15 @@ export default function CommandPalette({
     }
   };
 
-  const copyEmail = () => {
-    navigator.clipboard.writeText(PERSONAL_INFO.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard?.writeText(PERSONAL_INFO.email);
+      setCopied(true);
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard API unavailable or permission denied
+    }
   };
 
   const downloadResume = () => {
@@ -195,7 +191,7 @@ export default function CommandPalette({
       {
         id: 'nav-hackathons',
         title: 'Jump to Hackathons & Honors',
-        subtitle: 'Srinathon 2025 Double First Prize and official proof',
+        subtitle: 'SRINATHON 2.0 Double First Prize (~300 teams) and official proof',
         category: 'Navigation',
         icon: Trophy,
         perform: () => navigateTo('hackathons'),
@@ -278,6 +274,7 @@ export default function CommandPalette({
 
   // Keyboard navigation within list (ArrowUp, ArrowDown, Enter)
   const handleKeyDownList = (e) => {
+    if (filtered.length === 0) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelectedIndex((prev) => (prev + 1) % filtered.length);
@@ -302,12 +299,13 @@ export default function CommandPalette({
     }
   }, [selectedIndex]);
 
-  if (!isOpen) return null;
-
   return (
     <AnimatePresence>
+      {isOpen && (
       <div
-        data-lenis-prevent="true"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
         onClick={onClose}
         className="fixed inset-0 z-[90] bg-black/85 backdrop-blur-md flex items-start justify-center p-3 sm:p-6 pt-16 sm:pt-24 overflow-y-auto overscroll-contain animate-in fade-in duration-200"
       >
@@ -451,6 +449,7 @@ export default function CommandPalette({
           </div>
         </motion.div>
       </div>
+      )}
     </AnimatePresence>
   );
 }

@@ -1,15 +1,11 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Database, 
-  Terminal, 
-  Play, 
-  CheckCircle2, 
-  Cpu, 
-  Server, 
-  RotateCw, 
-  Sparkles, 
-  Clock, 
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Database,
+  Terminal,
+  Play,
+  Cpu,
+  RotateCw,
+  Clock,
   ShieldCheck,
   HardDrive
 } from 'lucide-react';
@@ -17,42 +13,48 @@ import {
 export default function DataEngineeringWidget() {
   const [activeTab, setActiveTab] = useState('pipeline'); // 'pipeline' | 'sql' | 'cron'
   const [isRunning, setIsRunning] = useState(false);
-  const [completedRun, setCompletedRun] = useState(false);
   const [logs, setLogs] = useState([
     'Stellapps dairy telemetry stream initialized [PID: 4092]',
     'Listening on socket /var/run/postgresql/.s.PGSQL.5432',
-    'Cluster status: HEALTHY (PostgreSQL 16.2 on Linux x86_64)',
+    'Cluster status: HEALTHY (PostgreSQL 16.2 · Apache Hop 2.19.0)',
   ]);
+  const timersRef = useRef([]);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach(clearTimeout);
+    };
+  }, []);
 
   const runETLPipeline = () => {
     if (isRunning) return;
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
     setIsRunning(true);
-    setCompletedRun(false);
-    setLogs(['[STAGE 1/4] Polling milk collection telemetry IoT stream...']);
+    setLogs(['[STAGE 1/4] Polling dairy telemetry stream & staging tables...']);
 
-    setTimeout(() => {
-      setLogs((prev) => [
-        ...prev,
-        '[STAGE 2/4] Parsing 12,450 batch records. Validating fat/SNF schema & constraints...',
-      ]);
-    }, 600);
-
-    setTimeout(() => {
-      setLogs((prev) => [
-        ...prev,
-        '[STAGE 3/4] Triggering Pentaho PDI transformation step. Calculating running dairy averages...',
-      ]);
-    }, 1300);
-
-    setTimeout(() => {
-      setLogs((prev) => [
-        ...prev,
-        '[STAGE 4/4] PostgreSQL \\copy bulk commit executed. 12,450 rows committed in 34.2ms.',
-        '✓ Pipeline complete: 0 schema anomalies, 100% data consistency verified.',
-      ]);
-      setIsRunning(false);
-      setCompletedRun(true);
-    }, 2100);
+    timersRef.current.push(
+      setTimeout(() => {
+        setLogs((prev) => [
+          ...prev,
+          '[STAGE 2/4] Triggering Apache Hop 2.19.0 pipeline (migrated from Pentaho PDI 9.1)...',
+        ]);
+      }, 600),
+      setTimeout(() => {
+        setLogs((prev) => [
+          ...prev,
+          '[STAGE 3/4] Running PostgreSQL CTEs, Upserts & constraint validation...',
+        ]);
+      }, 1300),
+      setTimeout(() => {
+        setLogs((prev) => [
+          ...prev,
+          '[STAGE 4/4] PostgreSQL \\copy bulk load committed (ActiSens benchmark: 1.78M+ rows in 63.9s vs 334s PDI).',
+          '✓ Pipeline complete: 0 reconciliation errors; automated status notification dispatched.',
+        ]);
+        setIsRunning(false);
+      }, 2100)
+    );
   };
 
   return (

@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
+import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Code2 } from 'lucide-react';
 
 /**
@@ -226,6 +226,8 @@ export function OrbitalRingsFront({ className = '' }) {
  * - MongoDB (Lower-left, abdomen area)
  */
 export function FloatingTechBadges({ className = '' }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <div
       className={`absolute inset-0 pointer-events-none z-20 ${className}`}
@@ -233,10 +235,14 @@ export function FloatingTechBadges({ className = '' }) {
     >
       {/* 1. Full-Stack Dev Badge (Middle Left) */}
       <motion.div
-        animate={{
-          y: [0, -10, 0],
-          rotate: [-1, 1.5, -1],
-        }}
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : {
+                y: [0, -10, 0],
+                rotate: [-1, 1.5, -1],
+              }
+        }
         transition={{
           duration: 4.8,
           repeat: Infinity,
@@ -263,10 +269,14 @@ export function FloatingTechBadges({ className = '' }) {
 
       {/* 2. React Badge (Upper Right) */}
       <motion.div
-        animate={{
-          y: [0, 12, 0],
-          rotate: [1, -1.5, 1],
-        }}
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : {
+                y: [0, 12, 0],
+                rotate: [1, -1.5, 1],
+              }
+        }
         transition={{
           duration: 5.2,
           repeat: Infinity,
@@ -294,10 +304,14 @@ export function FloatingTechBadges({ className = '' }) {
 
       {/* 3. Node.js Badge (Middle Right) */}
       <motion.div
-        animate={{
-          y: [0, -11, 0],
-          rotate: [-1.5, 1, -1.5],
-        }}
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : {
+                y: [0, -11, 0],
+                rotate: [-1.5, 1, -1.5],
+              }
+        }
         transition={{
           duration: 4.4,
           repeat: Infinity,
@@ -325,10 +339,14 @@ export function FloatingTechBadges({ className = '' }) {
 
       {/* 4. MongoDB Badge (Lower Left) */}
       <motion.div
-        animate={{
-          y: [0, 9, 0],
-          rotate: [1, -1, 1],
-        }}
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : {
+                y: [0, 9, 0],
+                rotate: [1, -1, 1],
+              }
+        }
         transition={{
           duration: 4.9,
           repeat: Infinity,

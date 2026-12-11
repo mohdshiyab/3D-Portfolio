@@ -6,7 +6,7 @@ import { getAnswer } from '../data/chatbotKnowledge.js';
 import { PERSONAL_INFO, FEATURED_PROJECT } from '../data/portfolioData.js';
 
 const GREETING_WORDS = new Set([
-  'hi', 'hello', 'hey', 'sup', 'yo', 'wassup', 'whatsup', 'wazzup',
+  'hi', 'hello', 'hey', 'sup', 'yo', 'wassup', 'wasssup', 'whatsup', 'wazzup',
   'howdy', 'hola', 'namaste', 'greetings', 'hiya', 'heya'
 ]);
 
@@ -16,24 +16,32 @@ const GREETING_PHRASES = [
   "hey there", "hi there"
 ];
 
+const GREETING_FILLERS = new Set(['there', 'bot', 'ai', 'assistant', 'man', 'bro', 'dude', 'sir']);
+
 function isGreeting(str) {
   if (!str) return false;
-  const lower = str.toLowerCase().trim();
-  if (GREETING_PHRASES.some((p) => lower.includes(p))) return true;
+  const clean = str.toLowerCase().replace(/[^a-z0-9\s']/g, '').trim();
+  if (!clean) return false;
+  if (GREETING_PHRASES.includes(clean)) return true;
 
-  const words = lower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
-  if (words.length <= 4 && words.some((w) => GREETING_WORDS.has(w))) {
-    return true;
-  }
-  return false;
+  const words = clean.split(/\s+/).filter(Boolean);
+  return (
+    words.length >= 1 &&
+    words.length <= 3 &&
+    words.some((w) => GREETING_WORDS.has(w)) &&
+    words.every((w) => GREETING_WORDS.has(w) || GREETING_FILLERS.has(w))
+  );
 }
 
 function isPleasantry(str) {
   if (!str) return false;
-  const lower = str.toLowerCase().trim();
-  const pleasantryWords = ['thanks', 'thank you', 'thx', 'cool', 'awesome', 'great', 'nice', 'perfect', 'ok', 'okay'];
-  const words = lower.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
-  return words.length <= 3 && words.some((w) => pleasantryWords.includes(w));
+  const clean = str.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+  if (!clean) return false;
+  const pleasantrySet = new Set([
+    'thanks', 'thank', 'you', 'thx', 'cool', 'awesome', 'great', 'nice', 'perfect', 'ok', 'okay'
+  ]);
+  const words = clean.split(/\s+/).filter(Boolean);
+  return words.length >= 1 && words.length <= 2 && words.every((w) => pleasantrySet.has(w));
 }
 
 /**
@@ -73,6 +81,10 @@ function getContextActions(userText, aiResponse) {
 
   if (text.includes('liveconnect') || text.includes('chatpulse')) {
     actions.push({ label: 'LiveConnect GitHub', href: 'https://github.com/mohdshiyab/real-time-communication' });
+  }
+
+  if (text.includes('hcp') || text.includes('crm') || text.includes('langgraph') || text.includes('groq')) {
+    actions.push({ label: 'HCP CRM GitHub', href: 'https://github.com/mohdshiyab/hcp-crm' });
   }
 
   const seen = new Set();
@@ -119,19 +131,27 @@ export async function askAI(conversationMessages, newQuery) {
     };
   }
 
-  // Build clean alternating conversation history for the serverless function
+  // Build clean alternating conversation history for the serverless function (always starting with 'user')
   const recentHistory = [];
   let lastRole = null;
 
   for (const m of conversationMessages.slice(-4)) {
-    if (!m.text || m.text.startsWith("Hey, I'm")) continue;
+    const cleanMsg = (m.text || '').trim().slice(0, 500);
+    if (!cleanMsg || cleanMsg.startsWith("Hey, I'm")) continue;
     const role = m.sender === 'user' ? 'user' : 'model';
+
+    if (recentHistory.length === 0 && role !== 'user') {
+      continue;
+    }
+
     if (role !== lastRole) {
       recentHistory.push({
         role,
-        parts: [{ text: m.text.slice(0, 500) }],
+        parts: [{ text: cleanMsg }],
       });
       lastRole = role;
+    } else {
+      recentHistory[recentHistory.length - 1].parts[0].text += `\n${cleanMsg}`;
     }
   }
 
@@ -145,18 +165,16 @@ export async function askAI(conversationMessages, newQuery) {
   }
 
   // 3. Dispatch to secure /api/chat serverless endpoint
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 9000);
 
+  try {
     const res = await fetch('/api/chat', {
       method: 'POST',
       signal: controller.signal,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: recentHistory }),
     });
-
-    clearTimeout(timeoutId);
 
     if (res.ok) {
       const data = await res.json();
@@ -170,6 +188,8 @@ export async function askAI(conversationMessages, newQuery) {
     }
   } catch {
     // Pass through to local knowledge base fallback seamlessly
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   // 4. Instant local knowledge engine (0ms latency fallback)

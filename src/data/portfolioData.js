@@ -25,7 +25,7 @@ export const PERSONAL_INFO = {
   shortName: "Shiyab",
   title: "Full Stack Software Developer",
   subTitle: "AI & Modern Web Applications",
-  location: "Mangalore, Karnataka, India",
+  location: "Bengaluru, Karnataka, India",
   email: "shihabputtur2@gmail.com",
   phone: "+91 7022645986",
   resumeUrl: "/resume/Mohammad_Shiyabuddeen_Resume.pdf",
@@ -90,22 +90,22 @@ export const SKILLS_DATA = [
   {
     category: "Backend & Real-Time APIs",
     icon: "Server",
-    skills: ["Node.js", "Express.js", "RESTful APIs", "Socket.io (WebSockets)", "WebRTC (Video/Audio)", "JWT Authentication", "Bcrypt"],
+    skills: ["Node.js", "Express.js", "FastAPI", "RESTful APIs", "Socket.io (WebSockets)", "WebRTC (Video/Audio)", "JWT Authentication", "Bcrypt"],
   },
   {
     category: "AI & Voice Integration",
     icon: "Brain",
-    skills: ["Google Gemini API", "Vapi AI (Voice Synthesis)", "AssemblyAI (Speech-to-Text)", "Retrieval-Augmented Generation (RAG)"],
+    skills: ["Google Gemini API", "LangGraph & Groq LLM", "Vapi AI (Voice Synthesis)", "AssemblyAI (Speech-to-Text)"],
   },
   {
     category: "Databases & Data Engineering",
     icon: "Database",
-    skills: ["PostgreSQL", "MongoDB", "MySQL", "Mongoose", "Drizzle ORM", "ETL Pipelines", "Data Ingestion (\\copy)"],
+    skills: ["PostgreSQL", "MongoDB", "MySQL", "Mongoose", "Drizzle ORM", "SQLAlchemy", "ETL Pipelines (\\copy)"],
   },
   {
-    category: "DevOps & Cloud Tools",
+    category: "DevOps, QA & Cloud Tools",
     icon: "Cloud",
-    skills: ["Docker", "Git & GitHub", "Linux / Shell Scripting", "Pentaho (PDI)", "Apache Hop", "AWS (EC2, S3)", "Vercel", "CI/CD", "Postman"],
+    skills: ["Docker", "Apache Hop", "Pentaho (PDI)", "Linux / Shell & Cron", "Python / Selenium / Robot", "AWS (EC2, S3)", "Vercel", "Git & GitHub", "Postman"],
   },
   {
     category: "Design & Creative",
@@ -151,7 +151,7 @@ export const PROJECTS_LIST = [
     description: "Responsive real-time messaging application with JWT authentication, persistent chat history, and live online/offline presence tracking. Features Socket.io messaging and Cloudinary media sharing.",
     image: liveConnectImg,
     github: "https://github.com/mohdshiyab/real-time-communication",
-    liveDemo: null,
+    liveDemo: "https://frontend-three-rust-94.vercel.app/",
     tags: ["React (Vite)", "Tailwind CSS", "DaisyUI", "Zustand", "Socket.io", "Node.js", "MongoDB", "Cloudinary"],
   },
   {
@@ -206,7 +206,7 @@ export const PROJECTS_LIST = [
     description: "Full-stack property platform built during internship featuring advanced search/filtering, location mapping, JWT auth, and interactive buyer/seller dashboard.",
     image: realEstateImg,
     github: "https://github.com/mohdshiyab/Real-Estate-Project-Internship-",
-    liveDemo: null,
+    liveDemo: "https://real-estate-project-internship.vercel.app/",
     tags: ["React", "Tailwind CSS", "Node.js", "Express", "MongoDB", "JWT"],
   },
   {
@@ -283,16 +283,15 @@ export const HACKATHONS_DATA = {
 
 export const EXPERIENCE_DATA = [
   {
-    role: "Data Engineering Intern",
+    role: "Data Engineer Trainee / Data Engineering Intern",
     company: "Stellapps Technologies Private Limited",
     location: "Bangalore",
     duration: "Oct 2026 – Present",
     bullets: [
-      "Engineered and maintained production PostgreSQL database schemas, constraints, indexing, and relational models on Linux servers.",
-      "Authored optimized SQL queries using multi-table JOINs, filtering, and aggregations to retrieve and analyze structured dairy supply data.",
-      "Executed high-volume batch data ingestion and migration using PostgreSQL \\copy utilities, validating schema consistency across datasets.",
-      "Built and executed automated ETL transformation workflows with Pentaho Data Integration (PDI) and Apache Hop to sync data across PostgreSQL databases.",
-      "Configured Linux shell scripts and cron jobs to automate scheduled database routines, backups, and operational data pipelines.",
+      "Migrated and validated ETL pipelines from Pentaho Data Integration (PDI 9.1) to Apache Hop 2.19.0 across ActiSens, Insurance, Mookyc, Traceability, Dairy Tales, and SmartFarms (benchmarking 1.78M+ rows in 63.9s vs. 334s in PDI).",
+      "Engineered PostgreSQL schemas, constraints, indexing, and SQL queries using JOINs, CTEs, CASE statements, Upserts, and bulk \\copy ingestion for audit and claims reporting.",
+      "Configured Ubuntu Linux with OpenJDK 21, Cron jobs, and shell scripts with automated email notifications alongside Dockerized Apache Hop (Hop Web, Hop Server, Hop Run).",
+      "Built Python test automation using Selenium, Robot Framework, ADB, and openpyxl, plus Postman API validation and automated reconciliation scripts.",
     ],
   },
   {

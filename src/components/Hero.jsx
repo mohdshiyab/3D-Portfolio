@@ -232,9 +232,9 @@ export default function Hero() {
             src={HERO_DATA.portrait}
             alt={PERSONAL_INFO.name}
             decoding="async"
-            className="relative z-10 h-[56vh] xs:h-[62vh] sm:h-[76vh] md:h-[84vh] lg:h-[84vh] xl:h-[88vh] max-h-[840px] w-auto object-contain select-none filter contrast-[1.05] brightness-[1.0] block transform origin-bottom scale-[1.02] xl:scale-[1.05]"
+            className="relative z-10 h-[56vh] xs:h-[62vh] sm:h-[76vh] md:h-[84vh] lg:h-[84vh] xl:h-[88vh] max-h-[840px] w-auto object-contain select-none filter contrast-[1.05] brightness-[1.0] block origin-bottom"
             style={{
-              transform: 'translate(calc(var(--mx, 0) * 5px), calc(var(--my, 0) * 4px))',
+              transform: 'translate3d(calc(var(--mx, 0) * 5px), calc(var(--my, 0) * 4px), 0)',
               transition: 'transform 0.22s ease-out',
             }}
           />
@@ -250,8 +250,8 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* THREE-COLUMN BALANCED DESKTOP LAYOUT (Z-25): Left Copy · Center Spacing · Right 4 Stats Cards */}
-      <div className="relative z-25 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-14 flex-1 flex items-center">
+      {/* THREE-COLUMN BALANCED DESKTOP LAYOUT (Z-30): Left Copy · Center Spacing · Right 4 Stats Cards */}
+      <div className="relative z-30 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-14 flex-1 flex items-center">
         <div className="w-full flex flex-col lg:flex-row items-center justify-between gap-8 pt-4 pb-12">
           
           {/* 1. LEFT COLUMN: Roles, Headline, Bio, CTAs, Socials */}
