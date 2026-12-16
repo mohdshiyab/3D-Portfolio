@@ -165,6 +165,7 @@ export async function askAI(conversationMessages, newQuery) {
   }
 
   // 3. Dispatch to secure /api/chat serverless endpoint
+  if (location.protocol === 'file:') return {...getAnswer(trimmed),source:'knowledge-base'};
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 9000);
 

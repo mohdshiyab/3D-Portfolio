@@ -1,0 +1,1248 @@
+:root {
+  --bg: #09090a;
+  --edge: 3.15vw;
+  --paper: #f5f4ef;
+  --mono: "JetBrains Mono", monospace;
+  --safe: max(15px, env(safe-area-inset-bottom));
+  --foot: clamp(68px, 10dvh, 98px);
+}
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg);
+}
+button,
+a {
+  touch-action: manipulation;
+}
+.exhibit {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  touch-action: none;
+  overflow: hidden;
+  outline: none;
+  isolation: isolate;
+}
+.mast,
+.chapters {
+  position: fixed;
+  left: var(--edge);
+  right: var(--edge);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mast {
+  top: max(9px, env(safe-area-inset-top));
+  height: clamp(47px, 7.6dvh, 90px);
+  pointer-events: none;
+}
+.mast nav,
+.mast button,
+.mast a,
+.act,
+.resume,
+.under,
+.startHint,
+.galleryKeys {
+  display: flex;
+  align-items: center;
+}
+.mast nav,
+.mast button,
+.mast a {
+  pointer-events: auto;
+  min-height: 42px;
+}
+.mast nav {
+  gap: clamp(23px, 2.2vw, 42px);
+  font-size: clamp(13px, 1vw, 17px);
+  letter-spacing: -0.02em;
+  font-weight: 590;
+  text-shadow: 0 1px 7px black;
+}
+.mast a {
+  gap: 4px;
+}
+.mast .brand {
+  width: 33px;
+  height: auto;
+}
+.mast .nameplate {
+  gap: 12px;
+  font-size: 19px;
+  font-weight: 710;
+  letter-spacing: -0.065em;
+}
+.mast .burger {
+  width: auto;
+  border: none;
+  justify-content: center;
+}
+.mast :is(a, button):hover,
+.startHint:hover,
+.under:hover,
+.galleryKeys button:hover,
+.bill button:hover,
+.projectInfo button:hover {
+  color: #f97980;
+}
+.chapters {
+  height: var(--foot);
+  bottom: 0;
+  right: calc(var(--edge) + 78px);
+  align-items: flex-start;
+}
+.chapters:before {
+  position: absolute;
+  content: "";
+  height: 1px;
+  background: #ffffff42;
+  top: 1px;
+  left: 0;
+  right: 0;
+}
+.chapters button {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  text-align: left;
+  flex: 1;
+  color: #a5a4a5;
+  gap: 9px;
+  min-height: 55px;
+  padding-top: clamp(16px, 2.2svh, 30px);
+  font-size: clamp(12px, 0.98vw, 16px);
+}
+.chapters button:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 1px;
+  height: 9px;
+  background: #6b6b6c;
+}
+.chapters small,
+.metatype,
+.eyeline,
+.reelLabel,
+.dragNote,
+.startHint {
+  font: 500 clamp(10px, 0.79vw, 13px)/1.4 var(--mono);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+.chapters small {
+  font-size: 10px;
+  opacity: 0.83;
+}
+.chapters button:hover,
+.chapters button[aria-current] {
+  color: #fff;
+}
+.needle {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f8f6ef;
+  position: absolute;
+  top: -3.5px;
+  left: calc(var(--page) * 100% / 7);
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+  transition: left 0.7s cubic-bezier(0.2, 0.76, 0.21, 1);
+}
+.needle:before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 0;
+  width: calc(var(--page) * (100vw - 2 * var(--edge) - 78px) / 7);
+  height: 1px;
+  background: #f8f6ef;
+}
+.orb {
+  width: 45px;
+  height: 45px;
+  bottom: calc(var(--foot) - 49px);
+  right: var(--edge);
+  filter: saturate(0.62);
+}
+.copy,
+.asideNote {
+  position: absolute;
+  top: 22%;
+  left: var(--edge);
+  width: min(23.5vw, 405px);
+  animation: letterIn 0.55s backwards;
+}
+.copy h1,
+.asideNote h2,
+.biography h1 {
+  font-size: clamp(24px, 2.1vw, 43px);
+  line-height: 1.13;
+  letter-spacing: -0.048em;
+  font-weight: 635;
+  text-wrap: balance;
+}
+.copy p,
+.bioTop p {
+  margin: 17px 0 21px;
+  font-size: clamp(14px, 1.08vw, 21px);
+  color: #c5c5c6;
+  line-height: 1.53;
+  letter-spacing: -0.014em;
+}
+.act {
+  gap: clamp(16px, 1.55vw, 30px);
+  flex-wrap: wrap;
+}
+.act .resume {
+  color: #111;
+  background: var(--paper);
+  border-radius: 26px;
+  gap: 12px;
+  padding: 13px 21px;
+  font-weight: 660;
+  font-size: 14px;
+}
+.act .resume:hover {
+  background: #d7d7d7;
+}
+.under {
+  font-size: 14px;
+  gap: 8px;
+  min-height: 42px;
+  font-weight: 590;
+}
+.startHint {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--foot) + 2.5dvh);
+  gap: 9px;
+  font-size: 10px;
+  color: #dadadc;
+  min-height: 32px;
+}
+.startHint svg {
+  animation: downHint 2s infinite;
+}
+@keyframes downHint {
+  50% {
+    transform: translateY(4px);
+  }
+}
+@keyframes letterIn {
+  from {
+    filter: blur(7px);
+    transform: translateY(11px);
+    opacity: 0.23;
+  }
+}
+.eyeline,
+.metatype {
+  color: #acacad;
+}
+.copy > .eyeline {
+  margin-bottom: 13px;
+}
+.asideNote {
+  left: auto;
+  right: var(--edge);
+  width: min(21vw, 325px);
+}
+.asideNote h2 {
+  font-size: clamp(17px, 1.44vw, 29px);
+  margin: 13px 0 17px;
+}
+.choices,
+.steps {
+  display: flex;
+  gap: 0 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.steps {
+  margin-top: 0;
+  flex-direction: column;
+}
+.choices button,
+.steps button {
+  font-size: 14px;
+  color: #abaaac;
+  min-height: 42px;
+  text-align: left;
+  border-bottom: 1px solid #ffffff33;
+}
+.choices button:is(:hover, [aria-pressed="true"]),
+.steps button:is(:hover, [aria-pressed="true"]) {
+  color: white;
+  border-bottom-color: #fc4a54;
+}
+.hello .socials {
+  margin-top: 17px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+.hello > a {
+  display: block;
+  margin: 14px 0 21px;
+}
+.staticStage,
+.stripFlat,
+.flatCover {
+  display: none;
+}
+html:not(.dimensional) .staticStage {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 16%;
+  height: 63%;
+  width: 47%;
+  left: 26.5%;
+  background: var(--bg);
+}
+.staticStage img {
+  height: min(46svh, 36vw);
+  object-fit: contain;
+  mask-image: linear-gradient(black 68%, transparent);
+}
+.staticStage b {
+  position: absolute;
+  bottom: 4%;
+  font-size: clamp(35px, 6vw, 120px);
+  letter-spacing: -0.07em;
+  font-weight: 800;
+  text-shadow: 0 6px 0 #555;
+}
+.photograph,
+.biography {
+  position: absolute;
+  width: 50%;
+  height: 74%;
+  top: 0;
+  overflow: hidden;
+}
+.photograph {
+  left: 0;
+  background: #000;
+  mask-image: linear-gradient(black 97%, transparent);
+}
+.photograph .turn {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: min(86%, 51vw);
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  object-fit: contain;
+  filter: contrast(1.075);
+}
+.biography {
+  left: 50%;
+  top: 13%;
+  height: 56%;
+  border-left: 1px solid #ffffff30;
+  display: flex;
+  flex-direction: column;
+}
+.bioTop,
+.bill {
+  padding: 1.2svh 4.5vw 2.1svh;
+  flex: 1;
+}
+.biography h1 {
+  font-size: clamp(23px, 1.98vw, 36px);
+}
+.bioTop p {
+  max-width: 49ch;
+  margin: 1.35svh 0 2.1svh;
+}
+.disciplines {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 10px;
+  font-size: clamp(12px, 0.99vw, 17px);
+}
+.disciplines small {
+  display: block;
+  color: #a8a8a8;
+  font-size: 0.91em;
+  margin-bottom: 4px;
+}
+.bill {
+  padding-top: 2.45svh;
+  border-top: 1px solid #ffffff3a;
+}
+.bill .eyeline {
+  display: flex;
+  justify-content: space-between;
+}
+.billFocus {
+  text-align: center;
+  animation: letterIn 0.34s cubic-bezier(0.2, 0.6, 0.24, 1) both;
+}
+.billFocus h2 {
+  font-size: clamp(32px, 3.15vw, 70px);
+  margin: 2.4svh 0 1svh;
+  font-weight: 595;
+}
+.billFocus button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+.billFocus p {
+  font-size: clamp(13px, 1.04vw, 17px);
+  color: #d7d7d7;
+}
+.billFocus .metatype {
+  margin-top: 0.85svh;
+}
+.scrubber,
+.strip {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+.scrubber {
+  top: 72%;
+  height: 17%;
+  z-index: 5;
+}
+.scrubber:active,
+.strip:active {
+  cursor: grabbing;
+}
+.dragNote {
+  position: absolute;
+  top: 65%;
+  left: var(--edge);
+  color: #e0dedd;
+  background: #07070796;
+  padding: 6px 8px;
+}
+.dragNote span {
+  margin-left: 6px;
+}
+.strip {
+  margin: 0;
+  top: 15%;
+  height: 58%;
+}
+html:not(.dimensional) .stripFlat,
+.world[data-print="false"] ~ .exhibit .stripFlat {
+  display: flex;
+  height: 90%;
+  align-items: center;
+}
+.stripFlat img {
+  min-width: 0;
+  object-fit: cover;
+  width: 11.111%;
+  height: 78%;
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.stripFlat img.chosen {
+  filter: none;
+  opacity: 1;
+  height: 96%;
+}
+html:not(.dimensional) .flatCover,
+.world[data-print="false"] ~ .exhibit .flatCover {
+  display: block;
+  width: 100%;
+  height: 92%;
+  object-fit: contain;
+}
+.reelLabel {
+  position: absolute;
+  top: 13.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.reelLabel span {
+  color: #aaa;
+}
+.reelList {
+  position: absolute;
+  bottom: calc(var(--foot) + 2.6dvh);
+  left: var(--edge);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #070708db;
+  padding: 10px 18px 10px 13px;
+}
+.reelList button {
+  width: 100%;
+  display: flex;
+  gap: 13px;
+  color: #a3a3a5;
+  font: 11px var(--mono);
+  text-align: left;
+  min-height: clamp(19px, 2.55dvh, 36px);
+  align-items: center;
+}
+.reelList button[aria-pressed="true"],
+.reelList button:hover {
+  color: #fff;
+}
+.reelList button[aria-pressed="true"]:before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: #fe3f53;
+  margin-left: -9px;
+  margin-right: -9px;
+  border-radius: 50%;
+}
+.reel .projectInfo {
+  position: absolute;
+  left: 24%;
+  width: 52%;
+  bottom: calc(var(--foot) + 4.4dvh);
+  text-align: center;
+}
+.reel h1 {
+  font-size: clamp(24px, 2.13vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.052em;
+  font-weight: 595;
+  margin: 7px auto;
+}
+.galleryKeys {
+  position: absolute;
+  bottom: calc(var(--foot) + 5dvh);
+  right: var(--edge);
+  gap: 8px;
+}
+.galleryKeys button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  min-height: 44px;
+}
+.galleryKeys button.under {
+  margin-left: 9px;
+}
+@media (max-width: 1100px) {
+  .copy {
+    width: 26%;
+  }
+  .copy h1 {
+    font-size: 24px;
+  }
+  .copy p {
+    font-size: 14px;
+  }
+  .act .resume {
+    padding: 10px 14px;
+  }
+  .act .under {
+    font-size: 13px;
+  }
+  .chapters button {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .galleryKeys .under {
+    display: none;
+  }
+  .reel .projectInfo {
+    left: 25%;
+    width: 56%;
+  }
+  .reel h1 {
+    font-size: 23px;
+  }
+  .bioTop,
+  .bill {
+    padding-inline: 3vw;
+  }
+  .disciplines {
+    font-size: 12px;
+  }
+}
+@media (max-aspect-ratio: 91/100) {
+  :root {
+    --edge: 5.5vw;
+    --foot: calc(58px + var(--safe));
+  }
+  .mast {
+    top: max(8px, env(safe-area-inset-top));
+  }
+  .mast nav {
+    gap: 17px;
+    font-size: 13px;
+  }
+  .mast .nameplate {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .mast .brand {
+    width: 26px;
+  }
+  .mast nav a,
+  .mast .recruit {
+    display: none;
+  }
+  .chapters {
+    right: calc(var(--edge) + 54px);
+    height: var(--foot);
+  }
+  .needle:before {
+    display: none;
+  }
+  .chapters button {
+    padding-top: 14px;
+    min-height: 52px;
+    align-items: center;
+    flex: 1;
+    transform: translateX(-30%);
+    font-size: 11px;
+  }
+  .chapters button span {
+    display: none;
+  }
+  .chapters button[aria-current] span {
+    display: block;
+    position: absolute;
+    top: 33px;
+    left: 12%;
+    white-space: nowrap;
+  }
+  .chapters button small {
+    font-size: 11px;
+  }
+  .orb {
+    width: 41px;
+    height: 41px;
+    bottom: calc(var(--foot) - 43px);
+    right: var(--edge);
+  }
+  .copy {
+    top: 10.2%;
+    width: 89%;
+    text-align: center;
+  }
+  .copy h1 {
+    font-size: clamp(22px, 5.8vw, 34px);
+  }
+  .copy h1 br {
+    display: none;
+  }
+  .intro h1 br {
+    display: block;
+  }
+  .copy p {
+    font-size: clamp(13px, 3.25vw, 17px);
+    margin: 1.1dvh auto;
+    line-height: 1.42;
+    max-width: 44ch;
+  }
+  .copy .act {
+    justify-content: center;
+    position: fixed;
+    bottom: calc(var(--foot) + 4.8dvh);
+    left: 0;
+    right: 0;
+    gap: 23px;
+  }
+  .copy .act .resume {
+    min-height: 43px;
+    padding-inline: 22px;
+  }
+  .startHint {
+    display: none;
+  }
+  .asideNote {
+    width: 90%;
+    text-align: center;
+    top: auto;
+    bottom: calc(var(--foot) + 2.15dvh);
+    right: 5%;
+  }
+  .asideNote .eyeline {
+    display: none;
+  }
+  .asideNote h2 {
+    margin: 0;
+  }
+  .copy > .eyeline {
+    margin-bottom: 7px;
+  }
+  .asideNote .under,
+  .copy > .under {
+    margin: auto;
+  }
+  .choices,
+  .steps {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0 14px;
+    margin-top: 7px;
+  }
+  .choices button,
+  .steps button {
+    font-size: 12px;
+    min-height: 34px;
+  }
+  .hello .socials {
+    justify-content: center;
+    font-size: 12px;
+  }
+  .hello > a {
+    margin: 7px auto;
+  }
+  html:not(.dimensional) .staticStage {
+    width: 90%;
+    left: 5%;
+    height: 42%;
+    top: 28%;
+  }
+  .staticStage img {
+    height: 34dvh;
+  }
+  .staticStage b {
+    font-size: 10vw;
+  }
+  .photograph {
+    width: 100%;
+    height: 39%;
+    mask-image: linear-gradient(#000 84%, transparent);
+  }
+  .photograph .turn {
+    height: 82%;
+  }
+  .biography {
+    left: var(--edge);
+    width: calc(100% - 2 * var(--edge));
+    top: 39%;
+    height: 33.5%;
+    border: none;
+    text-align: center;
+  }
+  .bioTop,
+  .bill {
+    padding: 0.72dvh 0;
+    flex: 0 auto;
+  }
+  .biography h1 {
+    font-size: clamp(19px, 5.24vw, 30px);
+  }
+  .bioTop p {
+    font-size: clamp(12px, 3.35vw, 17px);
+    margin: 1dvh auto;
+    line-height: 1.35;
+    max-width: 43ch;
+  }
+  .disciplines {
+    display: none;
+  }
+  .bill .eyeline {
+    font-size: 10px;
+  }
+  .billFocus h2 {
+    font-size: clamp(23px, 6.1vw, 34px);
+    margin: 0.75dvh 0;
+  }
+  .billFocus p {
+    font-size: 12px;
+    line-height: 1.28;
+  }
+  .billFocus .metatype {
+    font-size: 9px;
+    margin-top: 0.55dvh;
+  }
+  .scrubber {
+    top: 74%;
+    height: 14%;
+  }
+  .dragNote {
+    top: 31%;
+    font-size: 9px;
+  }
+  .reelList {
+    bottom: auto;
+    top: 13.4%;
+    padding: 0;
+    left: var(--edge);
+    width: calc(100% - var(--edge) * 2);
+    flex-direction: row;
+    justify-content: space-between;
+    background: none;
+  }
+  .reelList button {
+    width: auto;
+    min-width: 8.5vw;
+    min-height: 40px;
+    justify-content: center;
+    font-size: 11px;
+  }
+  .reelList button span,
+  .reelList button[aria-pressed="true"]:before {
+    display: none;
+  }
+  .reelList button[aria-pressed="true"] {
+    border-bottom: 1px solid #f24350;
+  }
+  .reelLabel {
+    top: 10.5%;
+    white-space: nowrap;
+  }
+  .reel .projectInfo {
+    left: 6%;
+    width: 88%;
+    top: 66%;
+    bottom: auto;
+  }
+  .reel h1 {
+    font-size: clamp(19px, 5.3vw, 32px);
+    margin: 6px auto;
+  }
+  .reel h1 svg {
+    width: 16px;
+  }
+  .galleryKeys {
+    bottom: calc(var(--foot) + 0.75dvh);
+    right: 0;
+    left: 0;
+    justify-content: center;
+    gap: 18px;
+  }
+  .galleryKeys .under {
+    display: flex;
+    font-size: 13px;
+  }
+  .strip {
+    top: 22%;
+    height: 42%;
+  }
+}
+.billFocus {
+  filter: blur(var(--mist, 0px));
+  animation-duration: 0.225s;
+}
+@media (max-aspect-ratio: 91/100) {
+  .photograph {
+    height: 41%;
+  }
+  .biography {
+    top: 41.5%;
+    height: 30%;
+  }
+  .bioTop,
+  .bill {
+    padding-block: 1.18dvh;
+  }
+  .billFocus h2 {
+    font-size: clamp(23px, 6.9vw, 36px);
+    margin: 1.15dvh 0;
+  }
+  .billFocus p {
+    font-size: 13px;
+  }
+  .scrubber {
+    top: 69.5%;
+    height: 19%;
+  }
+  .dragNote {
+    top: 34%;
+  }
+  .reel .projectInfo {
+    top: 64%;
+  }
+  .reel h1 button {
+    display: inline-block;
+  }
+  .reel h1 svg {
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .projectInfo .billFocus p {
+    max-width: 32ch;
+    margin: auto;
+  }
+  .galleryKeys {
+    bottom: calc(var(--foot) + 1.4dvh);
+  }
+}
+@media (max-aspect-ratio: 91/100) and (max-height: 740px) {
+  :root {
+    --foot: 58px;
+  }
+  .copy {
+    top: 10.7%;
+  }
+  .copy p {
+    font-size: 12px;
+    max-width: 40ch;
+  }
+  .intro h1 {
+    font-size: 20px;
+  }
+  .copy .act {
+    bottom: calc(var(--foot) + 2dvh);
+  }
+  .biography {
+    top: 39.5%;
+    height: 31.7%;
+  }
+  .photograph {
+    height: 39.2%;
+  }
+  .bioTop,
+  .bill {
+    padding: 0.6dvh 0;
+  }
+  .billFocus h2 {
+    margin: 0.52dvh 0;
+    font-size: 22px;
+  }
+  .biography h1 {
+    font-size: 19px;
+  }
+  .bioTop p,
+  .billFocus p {
+    font-size: 12px;
+  }
+  .galleryKeys {
+    bottom: var(--foot);
+  }
+  .reel h1 {
+    font-size: 19px;
+  }
+}
+@media (max-aspect-ratio: 91/100) and (max-height: 650px) {
+  .intro h1 br {
+    display: none;
+  }
+  .intro h1 {
+    font-size: 17px;
+  }
+  .copy p,
+  .bioTop p {
+    font-size: 11px;
+    line-height: 1.26;
+  }
+  .billFocus .metatype {
+    display: none;
+  }
+  .choices,
+  .steps {
+    gap: 10px;
+  }
+  .choices button {
+    font-size: 11px;
+  }
+  .reel .projectInfo {
+    top: 62%;
+  }
+  .reelLabel,
+  .projectInfo .billFocus p {
+    display: none;
+  }
+  .reelList {
+    top: 10.6%;
+  }
+  .chapters button {
+    padding-top: 10px;
+  }
+}
+@media (min-aspect-ratio: 91/100) and (max-height: 600px) {
+  :root {
+    --foot: 48px;
+  }
+  .mast {
+    height: 36px;
+    top: 4px;
+  }
+  .mast nav {
+    gap: 14px;
+    font-size: 12px;
+  }
+  .chapters button {
+    padding-top: 9px;
+    flex-direction: row;
+    font-size: 10px;
+    min-height: 38px;
+  }
+  .chapters small {
+    display: none;
+  }
+  .orb {
+    bottom: 4px;
+    width: 36px;
+    height: 36px;
+  }
+  .startHint {
+    display: none;
+  }
+  .copy {
+    top: 18%;
+    width: 28%;
+  }
+  .copy h1 {
+    font-size: 20px;
+  }
+  .copy p,
+  .bioTop p {
+    font-size: 12px;
+    line-height: 1.3;
+    margin: 8px auto;
+  }
+  .act {
+    gap: 9px;
+  }
+  .act .resume {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .act .under {
+    font-size: 12px;
+  }
+  .choices,
+  .steps {
+    gap: 0 10px;
+    margin-top: 3px;
+  }
+  .choices button,
+  .steps button {
+    font-size: 12px;
+    min-height: 30px;
+  }
+  .photograph {
+    height: 71%;
+  }
+  .photograph .turn {
+    height: 85%;
+  }
+  .biography h1 {
+    font-size: 19px;
+  }
+  .biography {
+    height: 55%;
+  }
+  .disciplines {
+    display: none;
+  }
+  .billFocus h2 {
+    font-size: 23px;
+    margin: 4px 0;
+  }
+  .billFocus p {
+    font-size: 12px;
+  }
+  .metatype {
+    display: none;
+  }
+  .scrubber {
+    top: 71%;
+    height: 16%;
+  }
+  .reel .projectInfo {
+    bottom: calc(var(--foot) + 1.3dvh);
+  }
+  .reel h1 {
+    font-size: 17px;
+    margin: 3px auto;
+  }
+  .reelList {
+    bottom: var(--foot);
+    padding: 6px 12px;
+  }
+  .reelList button {
+    font-size: 10px;
+    gap: 7px;
+    min-height: 17px;
+  }
+  .galleryKeys {
+    bottom: var(--foot);
+  }
+  .reelLabel {
+    top: 12%;
+  }
+}
+html[data-motion="off"] * {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (max-aspect-ratio: 91/100) {
+  .copy {
+    animation: none;
+  }
+  .copy > :not(.act) {
+    animation: letterIn 0.48s backwards;
+  }
+}
+
+.awardTargets {
+  display: flex;
+  position: absolute;
+  inset: 22% 35% 38%;
+}
+.awardTargets button {
+  flex: 1;
+  cursor: zoom-in;
+}
+@media (max-aspect-ratio: 91/100) {
+  .awardTargets {
+    inset: 36% 22% 41%;
+  }
+}
+@media (max-width: 760px) and (min-aspect-ratio: 91/100) {
+  .reel .projectInfo {
+    min-height: 0;
+  }
+  .mast nav .recruit {
+    display: none;
+  }
+}
+.printing .photograph {
+  opacity: 0;
+}
+@media (min-aspect-ratio: 91/100) and (max-width: 850px) {
+  .copy h1 {
+    font-size: clamp(17px, 2.8vw, 22px);
+  }
+  .copy p,
+  .bioTop p {
+    font-size: 12px;
+    margin: 10px auto;
+  }
+  .act .resume,
+  .act .under {
+    font-size: 12px;
+  }
+  .act {
+    gap: 10px;
+  }
+  .mast nav {
+    gap: 15px;
+  }
+  .mast .recruit {
+    display: none;
+  }
+  .biography h1 {
+    font-size: 19px;
+  }
+  .billFocus h2 {
+    font-size: 24px;
+  }
+  .disciplines {
+    font-size: 11px;
+  }
+  .billFocus p {
+    font-size: 12px;
+  }
+  .metatype {
+    font-size: 9px;
+  }
+  .reelList {
+    padding: 7px 10px;
+  }
+  .reelList button {
+    font-size: 10px;
+    gap: 8px;
+  }
+  .reel .projectInfo {
+    left: 29%;
+    width: 49%;
+  }
+  .reel h1 {
+    font-size: 18px;
+  }
+  .reel h1 svg {
+    width: 15px;
+  }
+}
+@media (min-aspect-ratio: 91/100) and (max-height: 470px) {
+  .biography {
+    top: 14%;
+    height: 56%;
+  }
+  .bioTop p {
+    font-size: 11px;
+    margin: 6px 0;
+  }
+  .bill {
+    padding-block: 5px;
+  }
+  .billFocus h2 {
+    font-size: 19px;
+  }
+  .billFocus p {
+    font-size: 11px;
+  }
+  .projectInfo .billFocus p,
+  .reelLabel,
+  .disciplines {
+    display: none;
+  }
+  .reel .projectInfo {
+    bottom: calc(var(--foot) + 2.5dvh);
+  }
+  .reel h1 {
+    font-size: 15px;
+  }
+  .reelList button {
+    min-height: 15px;
+    font-size: 9px;
+  }
+}
+@media (min-aspect-ratio: 91/100) and (max-width: 670px) {
+  .disciplines,
+  .chapters small {
+    display: none;
+  }
+  .steps button,
+  .choices button {
+    min-height: 32px;
+    font-size: 12px;
+  }
+  .reelList button span {
+    display: none;
+  }
+  .reelList button {
+    width: 22px;
+    justify-content: center;
+  }
+  .reel .projectInfo {
+    left: 14%;
+    width: 65%;
+  }
+}
+@media (max-width: 700px) and (min-aspect-ratio: 91/100) {
+  .chapters button {
+    min-width: 0;
+    align-items: flex-start;
+    font-size: clamp(9px, 1.58vw, 11px);
+  }
+  .chapters button small {
+    display: block;
+  }
+  .chapters button:not([aria-current]) span {
+    display: none;
+  }
+}

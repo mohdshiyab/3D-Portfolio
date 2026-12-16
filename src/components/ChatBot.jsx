@@ -1,12 +1,12 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { MessageCircle, X, Send, Sparkles, ExternalLink } from 'lucide-react';
-import { PERSONAL_INFO } from '../data/portfolioData';
-import { SUGGESTED_QUESTIONS, getAnswer } from '../data/chatbotKnowledge';
-import { askAI } from '../services/aiService';
+import React, { useState, useRef, useEffect } from "react";
+import { MessageCircle, X, Send, Sparkles, ExternalLink } from "lucide-react";
+import { PERSONAL_INFO } from "../data/portfolioData";
+import { SUGGESTED_QUESTIONS, getAnswer } from "../data/chatbotKnowledge";
+import { askAI } from "../services/aiService";
 
 const INITIAL_MESSAGE = {
-  sender: 'bot',
-  text: `Hey, I'm ${PERSONAL_INFO.shortName}'s portfolio assistant 👋 Ask me anything about his skills, projects, Stellapps data engineering role, or career goals!`,
+  sender: "bot",
+  text: `Ask me about Shiyab’s projects, skills or work at Stellapps.`,
   actions: [],
 };
 
@@ -14,49 +14,52 @@ const INITIAL_MESSAGE = {
 function FormattedMessage({ text }) {
   if (!text) return null;
 
-  const lines = text.split('\n');
+  const lines = text.split("\n");
 
   const renderInline = (str) => {
-    if (!str) return '';
+    if (!str) return "";
 
     // Clean stray trailing asterisk like "Engineering*"
-    const cleanStr = str.replace(/([a-zA-Z0-9\)])\*(?!\*)/g, '$1');
+    const cleanStr = str.replace(/([a-zA-Z0-9\)])\*(?!\*)/g, "$1");
 
-    const regex = /(\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/resume\/)[^\s)]+)\)|https?:\/\/[^\s<]+|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`)/g;
+    const regex =
+      /(\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/resume\/)[^\s)]+)\)|https?:\/\/[^\s<]+|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`)/g;
     const parts = [];
     let lastIdx = 0;
     let match;
 
     while ((match = regex.exec(cleanStr)) !== null) {
       if (match.index > lastIdx) {
-        parts.push(cleanStr.substring(lastIdx, match.index).replace(/\*/g, ''));
+        parts.push(cleanStr.substring(lastIdx, match.index).replace(/\*/g, ""));
       }
       const token = match[0];
 
-      if (token.startsWith('[') && token.includes('](')) {
-        const linkMatch = token.match(/^\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/resume\/)[^\s)]+)\)$/);
+      if (token.startsWith("[") && token.includes("](")) {
+        const linkMatch = token.match(
+          /^\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/resume\/)[^\s)]+)\)$/,
+        );
         if (linkMatch) {
           const [, label, url] = linkMatch;
-          const isExternal = url.startsWith('http');
+          const isExternal = url.startsWith("http");
           parts.push(
             <a
               key={match.index}
               href={url}
-              target={isExternal ? '_blank' : undefined}
-              rel={isExternal ? 'noopener noreferrer' : undefined}
+              target={isExternal ? "_blank" : undefined}
+              rel={isExternal ? "noopener noreferrer" : undefined}
               className="inline-flex items-center gap-1 font-semibold text-[#FF5555] hover:text-white underline underline-offset-2 decoration-[#FF2A2A]/70 hover:decoration-white transition-colors"
             >
               <span>{label}</span>
               {isExternal && <ExternalLink className="w-3 h-3 shrink-0" />}
-            </a>
+            </a>,
           );
         } else {
           parts.push(token);
         }
-      } else if (token.startsWith('http://') || token.startsWith('https://')) {
+      } else if (token.startsWith("http://") || token.startsWith("https://")) {
         let cleanUrl = token;
-        let trailing = '';
-        while (['.', ',', ';', ')'].includes(cleanUrl.slice(-1))) {
+        let trailing = "";
+        while ([".", ",", ";", ")"].includes(cleanUrl.slice(-1))) {
           trailing = cleanUrl.slice(-1) + trailing;
           cleanUrl = cleanUrl.slice(0, -1);
         }
@@ -70,36 +73,39 @@ function FormattedMessage({ text }) {
           >
             <span>{cleanUrl}</span>
             <ExternalLink className="w-3 h-3 shrink-0" />
-          </a>
+          </a>,
         );
         if (trailing) parts.push(trailing);
-      } else if (token.startsWith('**') && token.endsWith('**')) {
+      } else if (token.startsWith("**") && token.endsWith("**")) {
         parts.push(
           <strong key={match.index} className="text-white font-semibold">
             {token.slice(2, -2)}
-          </strong>
+          </strong>,
         );
-      } else if (token.startsWith('*') && token.endsWith('*')) {
+      } else if (token.startsWith("*") && token.endsWith("*")) {
         parts.push(
           <strong key={match.index} className="text-white font-medium">
             {token.slice(1, -1)}
-          </strong>
+          </strong>,
         );
-      } else if (token.startsWith('`') && token.endsWith('`')) {
+      } else if (token.startsWith("`") && token.endsWith("`")) {
         parts.push(
-          <code key={match.index} className="px-1.5 py-0.5 rounded text-[11.5px] font-mono text-[#FF7070] bg-white/10 border border-white/10">
+          <code
+            key={match.index}
+            className="px-1.5 py-0.5 rounded text-[11.5px] font-mono text-[#FF7070] bg-white/10 border border-white/10"
+          >
             {token.slice(1, -1)}
-          </code>
+          </code>,
         );
       }
       lastIdx = regex.lastIndex;
     }
 
     if (lastIdx < cleanStr.length) {
-      parts.push(cleanStr.substring(lastIdx).replace(/\*/g, ''));
+      parts.push(cleanStr.substring(lastIdx).replace(/\*/g, ""));
     }
 
-    return parts.length > 0 ? parts : cleanStr.replace(/\*/g, '');
+    return parts.length > 0 ? parts : cleanStr.replace(/\*/g, "");
   };
 
   return (
@@ -113,9 +119,12 @@ function FormattedMessage({ text }) {
         // Markdown header: #, ##, ###, ####
         const headingMatch = trimmed.match(/^#{1,4}\s+(.*)$/);
         if (headingMatch) {
-          const headingText = headingMatch[1].replace(/[*_#]/g, '').trim();
+          const headingText = headingMatch[1].replace(/[*_#]/g, "").trim();
           return (
-            <div key={idx} className="pt-2 pb-0.5 text-[12px] font-semibold text-[#FF6666] flex items-center gap-2">
+            <div
+              key={idx}
+              className="pt-2 pb-0.5 text-[12px] font-semibold text-[#FF6666] flex items-center gap-2"
+            >
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF2A2A]" />
               <span>{headingText}</span>
             </div>
@@ -124,12 +133,12 @@ function FormattedMessage({ text }) {
 
         // Bullet point: •, -, *, +
         if (
-          trimmed.startsWith('•') ||
-          trimmed.startsWith('- ') ||
-          trimmed.startsWith('* ') ||
-          trimmed.startsWith('+ ')
+          trimmed.startsWith("•") ||
+          trimmed.startsWith("- ") ||
+          trimmed.startsWith("* ") ||
+          trimmed.startsWith("+ ")
         ) {
-          const content = trimmed.replace(/^[•\-*+]\s*/, '');
+          const content = trimmed.replace(/^[•\-*+]\s*/, "");
           return (
             <div key={idx} className="flex items-start gap-2 text-gray-300">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF2A2A] shrink-0 mt-2" />
@@ -143,7 +152,7 @@ function FormattedMessage({ text }) {
         if (numMatch) {
           return (
             <div key={idx} className="flex items-start gap-2 text-gray-300">
-              <span className="text-[#FF2A2A] font-mono text-[11px] font-bold shrink-0 mt-0.5">
+              <span className="text-[#ff6877] font-mono text-[11px] font-bold shrink-0 mt-0.5">
                 {numMatch[1]}.
               </span>
               <div className="flex-1">{renderInline(numMatch[2])}</div>
@@ -165,7 +174,7 @@ function FormattedMessage({ text }) {
 export default function ChatBot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
@@ -187,12 +196,15 @@ export default function ChatBot() {
     if (isOpen) {
       const t = setTimeout(() => inputRef.current?.focus(), 300);
       const onKey = (e) => {
-        if (e.key === 'Escape') setIsOpen(false);
+        if (e.key === "Escape") {
+          setIsOpen(false);
+          document.querySelector(".orb")?.focus({ preventScroll: true });
+        }
       };
-      window.addEventListener('keydown', onKey);
+      window.addEventListener("keydown", onKey);
       return () => {
         clearTimeout(t);
-        window.removeEventListener('keydown', onKey);
+        window.removeEventListener("keydown", onKey);
       };
     }
   }, [isOpen]);
@@ -202,9 +214,9 @@ export default function ChatBot() {
     if (!trimmed || isTyping) return;
 
     const historySnapshot = messages;
-    const userMsg = { sender: 'user', text: trimmed };
+    const userMsg = { sender: "user", text: trimmed };
     setMessages((prev) => [...prev, userMsg]);
-    setInput('');
+    setInput("");
     setIsTyping(true);
 
     try {
@@ -212,19 +224,19 @@ export default function ChatBot() {
       setMessages((prev) => [
         ...prev,
         {
-          sender: 'bot',
+          sender: "bot",
           text: response.text,
           actions: response.actions,
           source: response.source,
         },
       ]);
     } catch (err) {
-      console.warn('Real AI error, falling back to local engine:', err);
+      console.warn("Real AI error, falling back to local engine:", err);
       const fallback = getAnswer(trimmed);
       setMessages((prev) => [
         ...prev,
         {
-          sender: 'bot',
+          sender: "bot",
           text: fallback.text,
           actions: fallback.actions,
         },
@@ -244,14 +256,20 @@ export default function ChatBot() {
       {/* Floating Toggle Button */}
       <button
         onClick={() => setIsOpen((v) => !v)}
-        aria-label={isOpen ? 'Close chat assistant' : 'Open chat assistant'}
+        aria-label={isOpen ? "Close chat assistant" : "Open chat assistant"}
         aria-expanded={isOpen}
-        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-[70] w-14 h-14 rounded-full bg-[#FF2A2A] text-white flex items-center justify-center shadow-[0_0_25px_rgba(255,42,42,0.55)] hover:shadow-[0_0_40px_rgba(255,42,42,0.85)] hover:scale-105 active:scale-95 transition-all duration-300"
+        className={"orb " + (isTyping ? "thinking" : "")}
+        title="Ask me about Shiyab"
       >
-        {!isOpen && (
-          <span className="absolute inset-0 rounded-full bg-[#FF2A2A] animate-ping opacity-40 pointer-events-none" />
+        {isOpen ? (
+          <X size={20} />
+        ) : (
+          <>
+            <i />
+            <b />
+            <span>Ask me about Shiyab</span>
+          </>
         )}
-        {isOpen ? <X className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
       </button>
 
       {/* Chat Panel */}
@@ -266,24 +284,33 @@ export default function ChatBot() {
           {/* Header */}
           <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/10 bg-white/[0.02] shrink-0 select-none">
             <div className="relative w-9 h-9 rounded-full bg-[#FF2A2A]/15 border border-[#FF2A2A]/40 flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 text-[#FF2A2A]" />
+              <Sparkles className="w-4 h-4 text-[#ff6877]" />
               <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#2ecc71] border-2 border-[#0a0a0a]" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold text-white truncate flex items-center gap-1.5">
                 <span>Ask about {PERSONAL_INFO.shortName}</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#FF2A2A]/20 border border-[#FF2A2A]/35 text-[#FF2A2A] font-semibold">
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#FF2A2A]/20 border border-[#FF2A2A]/35 text-[#ff6877] font-semibold">
                   AI
                 </span>
               </div>
               <div className="text-[11px] text-gray-400 font-mono flex items-center gap-1.5">
-                <span>Powered by Gemini AI</span>
+                <span>Portfolio assistant</span>
                 <span>·</span>
-                <span className="text-emerald-400">Live</span>
+                <span className="text-gray-300">
+                  {isTyping
+                    ? "Thinking…"
+                    : messages.at(-1)?.source === "gemini-serverless"
+                      ? "Gemini"
+                      : "Quick answers"}
+                </span>
               </div>
             </div>
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                setIsOpen(false);
+                document.querySelector(".orb")?.focus({ preventScroll: true });
+              }}
               aria-label="Close chat"
               className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors shrink-0 cursor-pointer"
             >
@@ -296,27 +323,38 @@ export default function ChatBot() {
             ref={scrollRef}
             onWheel={(e) => e.stopPropagation()}
             onTouchMove={(e) => e.stopPropagation()}
+            role="log"
+            aria-live="polite"
             className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4"
           >
             {messages.map((msg, idx) => (
-              <div key={idx} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <div
+                key={idx}
+                className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
+              >
                 <div
                   className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
-                    msg.sender === 'user'
-                      ? 'bg-[#FF2A2A] text-white rounded-br-sm whitespace-pre-line'
-                      : 'bg-white/[0.05] border border-white/10 text-gray-200 rounded-bl-sm'
+                    msg.sender === "user"
+                      ? "bg-[#ac1830] text-white rounded-br-sm whitespace-pre-line"
+                      : "bg-white/[0.05] border border-white/10 text-gray-200 rounded-bl-sm"
                   }`}
                 >
-                  {msg.sender === 'user' ? msg.text : <FormattedMessage text={msg.text} />}
+                  {msg.sender === "user" ? (
+                    msg.text
+                  ) : (
+                    <FormattedMessage text={msg.text} />
+                  )}
                   {msg.actions && msg.actions.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-2.5 pt-2.5 border-t border-white/10">
                       {msg.actions.map((a) => (
                         <a
                           key={a.label}
                           href={a.href}
-                          target={a.href.startsWith('http') ? '_blank' : undefined}
+                          target={
+                            a.href.startsWith("http") ? "_blank" : undefined
+                          }
                           rel="noopener noreferrer"
-                          className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#FF2A2A]/20 hover:text-[#FF2A2A] text-white transition-colors"
+                          className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#FF2A2A]/20 hover:text-[#ff6877] text-white transition-colors"
                         >
                           {a.label}
                         </a>
@@ -354,12 +392,16 @@ export default function ChatBot() {
           </div>
 
           {/* Input */}
-          <form onSubmit={handleSubmit} className="flex items-center gap-2 p-3 border-t border-white/10 bg-white/[0.02] shrink-0">
+          <form
+            onSubmit={handleSubmit}
+            className="flex items-center gap-2 p-3 border-t border-white/10 bg-white/[0.02] shrink-0"
+          >
             <input
               ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              aria-label="Ask Shiyab’s assistant"
               placeholder="Ask about skills, projects…"
               className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-[13px] text-white placeholder-gray-500 focus:outline-none focus:border-[#FF2A2A]/50 transition-colors"
             />
@@ -367,7 +409,7 @@ export default function ChatBot() {
               type="submit"
               disabled={!input.trim() || isTyping}
               aria-label="Send message"
-              className="w-10 h-10 shrink-0 rounded-xl bg-[#FF2A2A] text-white flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#ff3b3b] transition-colors"
+              className="w-10 h-10 shrink-0 rounded-xl bg-[#ac1830] text-white flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#ff3b3b] transition-colors"
             >
               <Send className="w-4 h-4" />
             </button>

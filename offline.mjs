@@ -1,0 +1,44 @@
+// Produce a single-file local preview. No real network services or settings are embedded.
+import { build } from "vite";
+import { readFileSync, writeFileSync } from "node:fs";
+const pdf = "/resume/Mohammad_Shiyabuddeen_Resume.pdf";
+const binary = (file, type) =>
+  "data:" +
+  type +
+  ";base64," +
+  readFileSync("public" + file).toString("base64");
+const { output } = await build({
+  configFile: false,
+  envDir: false,
+  logLevel: "error",
+  build: {
+    write: false,
+    cssCodeSplit: false,
+    assetsInlineLimit: 5000000,
+    modulePreload: false,
+    rollupOptions: { output: { inlineDynamicImports: true } },
+  },
+  define: Object.fromEntries(
+    [
+      "API_KEY",
+      "AUTH_DOMAIN",
+      "PROJECT_ID",
+      "STORAGE_BUCKET",
+      "MESSAGING_SENDER_ID",
+      "APP_ID",
+    ].map((x) => ["import.meta.env.VITE_FIREBASE_" + x, '""']),
+  ),
+});
+const css = output.find((f) => f.fileName.endsWith(".css")).source;
+const js = output
+  .find((f) => f.type === "chunk")
+  .code.replaceAll(pdf, binary(pdf, "application/pdf"))
+  .replaceAll("</script", "<\\/script");
+const doc = readFileSync("index.html", "utf8")
+  .replace("/favicon.svg", binary("/favicon.svg", "image/svg+xml"))
+  .replace("</head>", () => "<style>" + css + "</style></head>")
+  .replace(
+    /<script type="module".*?<\/script>/,
+    () => '<script type="module">' + js + "</script>",
+  );
+writeFileSync("../Shiyab-Dimension.html", doc);

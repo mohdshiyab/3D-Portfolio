@@ -1,73 +1,78 @@
-# Mohammad Shiyabuddeen — Portfolio
+# Shiyab — interactive portfolio
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-shiyab.vercel.app-red?style=for-the-badge&logo=vercel)](https://shiyab.vercel.app/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Mohammad%20Shiyabuddeen-blue?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/mohammad-shiyabuddeen-4b183724b/)
-[![GitHub](https://img.shields.io/badge/GitHub-mohdshiyab-black?style=for-the-badge&logo=github)](https://github.com/mohdshiyab)
+A React and Three.js portfolio for Mohammad Shiyabuddeen. The project runs from the directory containing package.json. The seven positions on the bottom timeline are Home, About, Engineering, Work, Experience, Awards and Contact.
 
-A modern, high-performance personal portfolio showcasing full-stack engineering, real-time architectures, and AI-powered applications.
+## Run locally
 
----
+Use Node 22 or 24 and npm. This package was built with Node 24.24.0. In the extracted folder, run
 
-## ⚡ Tech Stack
+```sh
+npm ci
+npm run dev
+```
 
-- **Frontend**: React 18, Vite 6, Tailwind CSS
-- **Icons & Visuals**: Lucide React, Canvas Confetti
-- **Database**: Firebase Cloud Firestore (Live Contact Submissions)
-- **Deployment**: Vercel
+Open [localhost:3000](http://localhost:3000/). Use the local server so that module imports, image URLs and the chat endpoint resolve.
 
----
+For a production check run
 
-## 🚀 Key Features
+```sh
+npm run build
+npm run preview
+```
 
-1. **System Initializing Preloader**: A 3-second cyber-themed boot sequence with smooth transition.
-2. **Interactive AI Chatbot**: Instant answers to recruiter and visitor inquiries regarding skills, projects, hackathons, and availability.
-3. **Live Database Contact Section**: Form submissions saved directly to Google Firebase Cloud Firestore with validation, status tracking, and error resilience.
-4. **Featured Projects Showcase**:
-   - **Automated Health Management System**: AI Doctor consultation, Gemini API, Vapi AI voice synthesis, AssemblyAI, and WebRTC telemedicine.
-   - **Service-Hub**: On-demand home services platform with Google Maps API and WebRTC.
-   - **LiveConnect, NextGen-Hire, Crowdfunding, and Trading Bot**.
-5. **Hackathons & Recognition**: Highlighting two national-level 1st prize victories, including SRINATHON 2.0 and YENSPECTRUM 2024 UI/UX.
+Vite writes static files to dist. Preview serves the client only. The local dev server includes the chat API middleware. Production uses the Vercel function in api/chat.js. Keep the project root, the API directory and vercel.json together when connecting this code to an existing Vercel project. The build leaves your current deployment untouched.
 
----
+## Keep the integrations connected
 
-## 🛠️ Local Development
+Restore your existing private .env.local in the project root, or copy .env.example to .env.local and fill in your values. Restart the dev server after a change.
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/mohdshiyab/3D-Portfolio.git
-   cd 3D-Portfolio
-   ```
+- GEMINI_API_KEY belongs on the server. Do not add a VITE_ prefix. The assistant sends requests to /api/chat and uses the local portfolio knowledge base if the service is unreachable. The handler allows the supplied Vercel domain and localhost development origins. Update the allowed origins if you change the domain.
+- Use the six VITE_FIREBASE_ variables listed in .env.example for your existing Firebase web app. Rebuild after changing them. The form writes to the contacts collection when configured. The included firestore.rules describes the expected access and validation. Keep your own project settings and review those rules before deploying them.
+- Without Firebase, the form opens an email draft. The visitor finishes sending it from the email app. The direct email, résumé and social links work independently.
+- Keep local environment files out of version control. This archive excludes credentials and dependency folders.
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+## Explore
 
-3. **Configure Environment Variables**:
-   Copy `.env.example` to `.env.local` and add your Firebase credentials:
-   ```env
-   VITE_FIREBASE_API_KEY=your_api_key
-   VITE_FIREBASE_AUTH_DOMAIN=your_auth_domain
-   VITE_FIREBASE_PROJECT_ID=your_project_id
-   VITE_FIREBASE_STORAGE_BUCKET=your_storage_bucket
-   VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
-   VITE_FIREBASE_APP_ID=your_app_id
-   ```
+| Where | Interaction |
+| --- | --- |
+| Home | Move the pointer left or right to turn the portrait and shift the camera. Scroll, tap the timeline or open the menu to navigate. |
+| About | Wheel down or swipe up to turn. Reverse to return. Drag the bottom strip or tap a thumbnail to select a project. Stop to hold the pose. Open the title to see its case study. |
+| About with a keyboard | Focus the thumbnail strip. Use arrows for one frame, Home for 01 and End for 61. Enter opens the active project. |
+| Work | Drag horizontally and release for momentum. The vertical wheel advances through the nine covers. Choose a number or use left and right arrows. Click the central artwork or View project. Escape or browser Back closes a case study. |
+| Engineering | Select one of five layers and run the ETL example with fictional data. |
+| Experience and Awards | Select a date, open a document, or zoom the award photo. |
+| Anywhere | Use the bottom chapter control, the header, Page Up and Page Down, or the menu. Search opens with / or Control/Command + K. Recruiter view gives a readable text summary. |
 
-4. **Start local dev server**:
-   ```bash
-   npm run dev
-   ```
+Open the menu to turn motion off. The site also respects the system motion preference. Append ?flat to the local address to preview image-based fallbacks. Portrait phones stack the About layout with a horizontal thumbnail strip. Narrow landscape screens retain the split.
 
-5. **Build for production**:
-   ```bash
-   npm run build
-   ```
+## Implementation
 
----
+| Location | Purpose |
+| --- | --- |
+| src/data/portfolioData.js | Personal details, projects, employment, education, links and achievements from the original portfolio |
+| src/App.jsx and src/exhibition.css | Header, timeline, chapters, project details and responsive layout |
+| src/experience/control.js | Shared chapter state, wheel and pointer handling, progress damping, velocity, frame loop and keyboard actions |
+| src/experience/World.js | Persistent WebGL renderer, dot transition, intermediate targets, resizing, measured quality adjustments and context recovery |
+| src/experience/stage.js, glyphs.js and surface.js | Perspective grid, physical plinth, extruded letter meshes, lighting, depth relief, registered portrait points and materials |
+| src/ShiyabTurn.jsx and public/shiyab | Adaptation of the supplied scroll component. All 61 sequence files and 16 separate poses are included. The player decodes a moving window of frames and holds the last decoded frame while the next arrives. |
+| src/experience/film.js and editions.js | Adjacent subdivided surfaces, optical shader, original project-specific lettering, thumbnail strip and case-study expansion |
+| src/experience/objects.js | Procedural models of a workstation, campus, database equipment and award display |
+| src/components and src/services | Chatbot, menu, case studies, recruiter information, ETL example, Firebase contact flow and AI client |
 
-## 📬 Contact
+One progress value from 0 to 1 drives the portrait frame, thumbnail position and About project title. The supplied poses cover a forward view through a right profile. The stage uses 16 poses with an estimated depth field and a mirrored left turn. The physical plinth and glyphs are real geometry. The portrait is a photographic relief with limited parallax. Its source has no unseen rear view. The gallery uses the nine existing project images. The small index, photo relief and individual covers have independent text or image fallbacks.
 
-- **Email**: [shihabputtur2@gmail.com](mailto:shihabputtur2@gmail.com)
-- **Website**: [https://shiyab.vercel.app](https://shiyab.vercel.app)
-- **LinkedIn**: [mohammad-shiyabuddeen](https://www.linkedin.com/in/mohammad-shiyabuddeen-4b183724b/)
+The controller pauses the scene behind open dialogs and hidden tabs. It limits device pixel ratio, precompiles the film and transition shaders during startup, and reduces render resolution, samples and shadow work on slower frames. The About canvas is always 620 by 620 pixels. The frame cache is separate from WebGL quality settings.
+
+## Checks and assets
+
+The optional browser checks use Python, Playwright and Chromium. With the dev server already running, in a second terminal run
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python qa/smoke.py
+```
+
+The smoke test uses a simulated chat response and an offline request, opens the contact form without sending it, and checks mouse, keyboard, emulated phone touch, reduced motion and WebGL context recovery. The test accepts SITE and CHROMIUM environment variables for alternate local setups. Screenshots and inspection notes are in qa.
+
+Project photos, résumé, WebPs, contact details and integration code come from the supplied materials. The reference recordings guided the interaction design. They are excluded from the package. See licenses and src/assets/skills/Devicon-LICENSE.txt for bundled typeface and library notices. Package versions are pinned in package-lock.json.

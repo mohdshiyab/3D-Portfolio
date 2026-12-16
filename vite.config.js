@@ -93,7 +93,6 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks: {
             'vendor-react': ['react', 'react-dom'],
-            'vendor-motion': ['motion'],
             'vendor-icons': ['lucide-react'],
             'vendor-gsap': ['gsap'],
             'vendor-firebase': ['firebase/app', 'firebase/firestore'],
