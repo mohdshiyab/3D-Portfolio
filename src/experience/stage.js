@@ -329,6 +329,8 @@ export function createStage(load) {
       side * 1.48 +
       state.x * 0.14 +
       0.81 * Math.pow(Math.max(0, 1 - (t - born) / 1.2), 3);
+    stage.visible = i !== 2;
+    dark.visible = i !== 2;
     words.forEach((g, k) => (g.visible = k === i));
     bust.visible = i === 0 || i === 6;
     if (bust.visible) {

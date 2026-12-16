@@ -307,17 +307,15 @@ export function createObjects(scene, load) {
   return {
     update(i, state, dt, t, side, phone) {
       const key =
-        i === 2
-          ? "studio"
-          : i === 5
-            ? "honours"
-            : i === 4
-              ? state.job < 2
-                ? "campus"
-                : state.job === 4
-                  ? "dataCentre"
-                  : "studio"
-              : "";
+        i === 5
+          ? "honours"
+          : i === 4
+            ? state.job < 2
+              ? "campus"
+              : state.job === 4
+                ? "dataCentre"
+                : "studio"
+            : "";
       sets.forEach(({ root }, name) => (root.visible = name === key));
       if (!key) return;
       if (!sets.has(key)) {

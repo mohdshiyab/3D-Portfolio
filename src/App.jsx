@@ -27,6 +27,7 @@ import { Menu, Palette, Dialog } from "./components/Navigation";
 import Pipeline from "./components/common/DataEngineeringWidget";
 import ChatBot from "./components/ChatBot";
 import ShiyabTurn from "./ShiyabTurn";
+import Skills from "./components/Skills";
 const short = [
   "Health System",
   "LiveConnect",
@@ -37,13 +38,6 @@ const short = [
   "Real Estate",
   "Service-Hub",
   "Inventory",
-];
-const layers = [
-  ["Frontend", "React · TypeScript · Next.js"],
-  ["Backend", "Node.js · Express · REST"],
-  ["Database", "PostgreSQL · MongoDB"],
-  ["Real time", "WebRTC · Socket.IO"],
-  ["Pipelines", "Apache Hop · Pentaho · SQL"],
 ];
 function Header({ show }) {
   return (
@@ -232,7 +226,7 @@ function Gallery({ i, open, seek, nudge }) {
     </div>
   );
 }
-function OnStage({ page, job, setJob, show, layer, setLayer }) {
+function OnStage({ page, job, setJob, show }) {
   const role = journey[job];
   const dates = ["2020", "2022", "Jan ’26", "Jul ’26", "Oct ’26"];
   const labels = [
@@ -287,32 +281,6 @@ function OnStage({ page, job, setJob, show, layer, setLayer }) {
         <button className="startHint" onClick={() => jump("about")}>
           <ArrowDown size={15} /> Scroll to explore
         </button>
-      )}
-      {page === 2 && (
-        <>
-          <div className="copy">
-            <div className="eyeline">Engineering</div>
-            <h1>My toolkit.</h1>
-            <div className="choices">
-              {layers.map(([label], i) => (
-                <button
-                  key={label}
-                  aria-pressed={layer === i}
-                  onClick={() => setLayer(i)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="asideNote">
-            <div className="eyeline">{fmt(layer + 1)} / 05</div>
-            <h2 key={layer}>{layers[layer][1]}</h2>
-            <button className="under" onClick={() => show("pipeline")}>
-              Run the ETL demo <ArrowUpRight size={15} />
-            </button>
-          </div>
-        </>
       )}
       {page === 4 && (
         <>
@@ -393,7 +361,6 @@ export default function App() {
   const [page, activate] = useState(0),
     [i, select] = useState(0),
     [a, about] = useState(0),
-    [layer, setLayer] = useState(0),
     [job, setJob] = useState(4);
   const [modal, show] = useState(null),
     [index, setIndex] = useState(0),
@@ -591,6 +558,8 @@ export default function App() {
       >
         {page === 1 ? (
           <About i={a} open={open} />
+        ) : page === 2 ? (
+          <Skills onOpenPipeline={() => show("pipeline")} reduced={reduced} />
         ) : page === 3 ? (
           <Gallery i={i} open={open} seek={seek} nudge={nudge} />
         ) : (
@@ -601,11 +570,6 @@ export default function App() {
               job,
               setJob: choose,
               show,
-              layer,
-              setLayer: (k) => {
-                z.layer = k;
-                setLayer(k);
-              },
             }}
           />
         )}
