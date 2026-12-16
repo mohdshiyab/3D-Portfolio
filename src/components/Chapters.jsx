@@ -1,11 +1,10 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ArrowUpRight,
-  Copy,
-  Check,
-  ArrowUp,
   ZoomIn,
   ZoomOut,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import {
   PERSONAL_INFO as me,
@@ -15,23 +14,76 @@ import {
   CERTIFICATIONS_DATA as certificates,
   SKILLS_DATA,
 } from "../data/portfolioData";
-import { journey, work, fmt, jump } from "../experience/data";
+import { work } from "../experience/data";
 
 import { isFirebaseConfigured } from "../lib/firebase";
 import { saveContactMessage } from "../services/contactService";
+
 export function Inspect({ index }) {
+  const photos = honors.flagshipEvent.photos;
+  const [current, setCurrent] = useState(index || 0);
   const [zoom, toggle] = useState(false);
-  const item = honors.flagshipEvent.photos[index];
+
+  useEffect(() => {
+    setCurrent(index || 0);
+    toggle(false);
+  }, [index]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "ArrowRight") {
+        setCurrent((p) => (p + 1) % photos.length);
+        toggle(false);
+      } else if (e.key === "ArrowLeft") {
+        setCurrent((p) => (p - 1 + photos.length) % photos.length);
+        toggle(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [photos.length]);
+
+  const item = photos[current] || photos[0];
   return (
     <div className="inspect">
-      <button
-        aria-label={zoom ? "Zoom out" : "Zoom in"}
-        onClick={() => toggle(!zoom)}
-        className="round"
-      >
-        {zoom ? <ZoomOut /> : <ZoomIn />}
-      </button>
-      <div>
+      <div className="inspectTop">
+        <span className="chapter inspectBadge">
+          Verified Proof · Document {current + 1} of {photos.length}
+        </span>
+        <div className="inspectActions">
+          <button
+            type="button"
+            className="round"
+            aria-label="Previous document"
+            onClick={() => {
+              setCurrent((p) => (p - 1 + photos.length) % photos.length);
+              toggle(false);
+            }}
+          >
+            <ChevronLeft />
+          </button>
+          <button
+            type="button"
+            className="round"
+            aria-label="Next document"
+            onClick={() => {
+              setCurrent((p) => (p + 1) % photos.length);
+              toggle(false);
+            }}
+          >
+            <ChevronRight />
+          </button>
+          <button
+            type="button"
+            aria-label={zoom ? "Zoom out" : "Zoom in"}
+            onClick={() => toggle(!zoom)}
+            className="round"
+          >
+            {zoom ? <ZoomOut /> : <ZoomIn />}
+          </button>
+        </div>
+      </div>
+      <div className="inspectFrame">
         <img
           className={zoom ? "zoom" : ""}
           src={item.img}
@@ -39,34 +91,95 @@ export function Inspect({ index }) {
           onClick={() => toggle(!zoom)}
         />
       </div>
-      <p>{item.caption}</p>
+      <div className="inspectMeta">
+        <h3>{item.caption}</h3>
+        <p>{item.detail}</p>
+        <p className="inspectSub">
+          {honors.flagshipEvent.name} · {honors.flagshipEvent.track} ·{" "}
+          {honors.flagshipEvent.date} · {honors.flagshipEvent.organizer}
+        </p>
+        <p className="inspectSub">{honors.flagshipEvent.signatories}</p>
+      </div>
     </div>
   );
 }
-export function Honors() {
+
+export function Honors({ onInspect }) {
+  const { flagshipEvent, otherHonors } = honors;
   return (
-    <>
-      <h3>Recognition</h3>
-      <p>
-        {honors.flagshipEvent.name} · {honors.flagshipEvent.team}
+    <div className="honorsView">
+      <div className="chapter">Honors &amp; Competitive Engineering</div>
+      <h2>{honors.headline}</h2>
+      <p className="honorsLead">
+        {flagshipEvent.name} · {flagshipEvent.scale} · {flagshipEvent.date} ·{" "}
+        {flagshipEvent.organizer}
       </p>
-      {honors.flagshipEvent.wins.map((x) => (
-        <p key={x.theme}>
-          {x.badge} · {x.theme} · {x.sponsor}
-        </p>
-      ))}
-      {honors.otherHonors.map((x) => (
-        <p key={x.event}>
-          {x.event} · {x.title}
-        </p>
-      ))}
-      <h3>Certifications</h3>
-      {certificates.map((x) => (
-        <p key={x.title}>
-          {x.title} · {x.issuer} · {x.date}
-        </p>
-      ))}
-    </>
+
+      <blockquote className="honorsQuote">
+        “{flagshipEvent.quote}”
+        <cite>— {flagshipEvent.team}</cite>
+      </blockquote>
+
+      <h3>First Prize Winning Tracks · {flagshipEvent.track}</h3>
+      <div className="honorsGrid two">
+        {flagshipEvent.wins.map((x) => (
+          <div className="honorCard featured" key={x.theme}>
+            <span className="honorTag">{x.badge}</span>
+            <h4>{x.theme}</h4>
+            <p>Sponsor: {x.sponsor}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="honorCitation">
+        <span className="honorLabel">Certificate Citation</span>
+        <p>{flagshipEvent.citation}</p>
+        <small>{flagshipEvent.signatories}</small>
+      </div>
+
+      <h3>Verification Proof &amp; Official Documents</h3>
+      <div className="honorsGrid two">
+        {flagshipEvent.photos.map((item, idx) => (
+          <button
+            type="button"
+            className="proofCard"
+            key={item.caption}
+            onClick={() => onInspect?.(idx)}
+          >
+            <img src={item.img} alt={item.caption} loading="lazy" />
+            <div>
+              <strong>{item.caption}</strong>
+              <span>{item.detail}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <h3>Other Competitions &amp; Achievements</h3>
+      <div className="honorsGrid three">
+        {otherHonors.map((x) => (
+          <div className="honorCard" key={x.event}>
+            <span className="honorMeta">{x.event}</span>
+            <h4>{x.title}</h4>
+            <span className="honorOrg">{x.org}</span>
+            <p>{x.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <h3>Technical Certifications</h3>
+      <div className="honorsGrid two">
+        {certificates.map((x) => (
+          <div className="honorCard compact" key={x.title}>
+            <span className="honorTag subtle">{x.badge}</span>
+            <h4>{x.title}</h4>
+            <p>
+              {x.issuer} · {x.date}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 export function Socials() {
@@ -81,7 +194,7 @@ export function Socials() {
     </div>
   );
 }
-export function Recruiter({ open }) {
+export function Recruiter({ open, onInspect }) {
   return (
     <article className="profile">
       <div className="chapter">Recruiter overview</div>
@@ -134,7 +247,7 @@ export function Recruiter({ open }) {
           {x.skills.join(", ")}
         </p>
       ))}
-      <Honors />
+      <Honors onInspect={onInspect} />
     </article>
   );
 }

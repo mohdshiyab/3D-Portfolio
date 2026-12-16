@@ -309,15 +309,27 @@ function OnStage({ page, job, setJob, show }) {
       )}
       {page === 5 && (
         <>
-          <div className="copy">
-            <div className="eyeline">SRINATHON 2.0</div>
+          <div className="copy awardsCopy">
+            <div className="eyeline">
+              {honors.flagshipEvent.name} · {honors.flagshipEvent.date}
+            </div>
             <h1>Two first prizes.</h1>
             <p>
-              Team ZOCO · National 24-hour hackathon at Srinivas Institute of
-              Technology.
+              {honors.flagshipEvent.team} · {honors.flagshipEvent.scale} ·{" "}
+              {honors.flagshipEvent.organizer}.
             </p>
+            <div className="awardTracks">
+              {honors.flagshipEvent.wins.map((w) => (
+                <div className="awardTrack" key={w.theme}>
+                  <small>
+                    {w.badge} · {w.sponsor}
+                  </small>
+                  <span>{w.theme}</span>
+                </div>
+              ))}
+            </div>
             <button className="under" onClick={() => show("honors")}>
-              All recognition <ArrowUpRight size={14} />
+              All recognition &amp; certificates <ArrowUpRight size={14} />
             </button>
           </div>
           <div className="awardTargets">
@@ -330,12 +342,29 @@ function OnStage({ page, job, setJob, show }) {
               onClick={() => show("inspect1")}
             />
           </div>
-          <div className="asideNote choices">
-            {["Certificate", "Prizes"].map((a, i) => (
-              <button key={i} onClick={() => show("inspect" + i)}>
-                {a} ↗
-              </button>
-            ))}
+          <div className="asideNote awardsAside">
+            <div className="eyeline">Other honors &amp; certs</div>
+            <div className="honorBrief">
+              {honors.otherHonors.map((h) => (
+                <button
+                  type="button"
+                  key={h.event}
+                  onClick={() => show("honors")}
+                >
+                  <strong>{h.title}</strong>
+                  <small>
+                    {h.event} · {h.org}
+                  </small>
+                </button>
+              ))}
+            </div>
+            <div className="choices">
+              {["Certificate", "Prizes"].map((a, i) => (
+                <button key={i} onClick={() => show("inspect" + i)}>
+                  {a} ↗
+                </button>
+              ))}
+            </div>
           </div>
         </>
       )}
@@ -579,7 +608,7 @@ export default function App() {
       {modal && (
         <Dialog name={modal} close={close}>
           {modal === "profile" ? (
-            <Recruiter open={open} />
+            <Recruiter open={open} onInspect={(k) => show("inspect" + k)} />
           ) : modal === "menu" ? (
             <Menu {...props} />
           ) : modal === "search" ? (
@@ -592,7 +621,7 @@ export default function App() {
             <Form />
           ) : modal === "honors" ? (
             <article className="profile">
-              <Honors />
+              <Honors onInspect={(k) => show("inspect" + k)} />
             </article>
           ) : (
             <Inspect index={Number(modal.at(-1))} />

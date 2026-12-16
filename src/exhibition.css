@@ -1106,9 +1106,87 @@ html[data-motion="off"] * {
   flex: 1;
   cursor: zoom-in;
 }
+.awardsCopy {
+  top: 16.5%;
+  width: min(25vw, 420px);
+}
+.awardsCopy p {
+  margin: 12px 0 14px;
+  font-size: clamp(13px, 0.98vw, 17px);
+}
+.awardTracks {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.awardTrack {
+  border-left: 2px solid #fc4a54;
+  padding: 3px 0 3px 11px;
+}
+.awardTrack small {
+  display: block;
+  font: 500 10px/1.35 var(--mono);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #f97980;
+}
+.awardTrack span {
+  display: block;
+  font-size: clamp(12px, 0.95vw, 15px);
+  font-weight: 590;
+  color: #f5f4ef;
+  margin-top: 2px;
+}
+.awardsAside {
+  top: 16.5%;
+  width: min(22.5vw, 345px);
+}
+.honorBrief {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0 12px;
+}
+.honorBrief button {
+  padding: 9px 0;
+  text-align: left;
+  border-bottom: 1px solid #ffffff29;
+  transition: border-color 0.24s, color 0.24s;
+}
+.honorBrief button:hover {
+  border-bottom-color: #fc4a54;
+}
+.honorBrief strong {
+  display: block;
+  font-size: clamp(12px, 0.96vw, 15px);
+  font-weight: 600;
+  color: #f5f4ef;
+}
+.honorBrief button:hover strong {
+  color: #f97980;
+}
+.honorBrief small {
+  display: block;
+  margin-top: 2px;
+  font: 500 10px/1.35 var(--mono);
+  color: #acacad;
+}
 @media (max-aspect-ratio: 91/100) {
   .awardTargets {
     inset: 36% 22% 41%;
+  }
+  .awardsCopy {
+    top: 10.2%;
+    width: 89%;
+  }
+  .awardsAside {
+    top: auto;
+    bottom: calc(var(--foot) + 2.15dvh);
+    width: 90%;
+  }
+  .awardTracks,
+  .awardsAside .eyeline,
+  .honorBrief {
+    display: none;
   }
 }
 @media (max-width: 760px) and (min-aspect-ratio: 91/100) {

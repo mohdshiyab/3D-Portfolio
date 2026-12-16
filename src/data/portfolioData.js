@@ -237,9 +237,15 @@ export const HACKATHONS_DATA = {
   subheadline: "Double First Prize Winner at a National 24-Hour Hackathon",
   flagshipEvent: {
     name: "SRINATHON 2.0",
-    organizer: "Srinivas Institute of Technology, Mangalore",
+    organizer: "Srinivas Institute of Technology, Valachil, Mangalore",
+    date: "October 9–10, 2025",
+    track: "Computer Science Track",
     scale: "National 24-Hour Hackathon · ~300 Competing Teams",
     team: "Team ZOCO (Co-Led by Shiyab)",
+    citation:
+      "Awarded to Mohammad Shiyabuddeen for outstanding performance in the Computer Science Track of SRINATHON 2.0 (24-hour national hackathon held October 9–10, 2025).",
+    signatories:
+      "Dr. Shrinivasa Mayya D (Principal) · Prof. Shailesh Shetty S (Faculty Coordinator) · Dr. Dheeraj Hebri (Training & Placement Officer)",
     quote: "We never saw a loss, just another iteration. We kept pushing, kept building, and that non-stop practice earned us not one, but two victories.",
     wins: [
       {
@@ -254,8 +260,18 @@ export const HACKATHONS_DATA = {
       },
     ],
     photos: [
-      { img: srinathonCert, caption: "Official SRINATHON 2.0 First Prize Certificate" },
-      { img: srinathonPrizes, caption: "Double Victory Cash Prize Envelopes" },
+      {
+        img: srinathonCert,
+        caption: "Official SRINATHON 2.0 First Prize Certificates",
+        detail:
+          "Two 1st Place Certificates of Achievement · Computer Science Track · Srinivas Institute of Technology, Valachil, Mangalore · Oct 9–10, 2025.",
+      },
+      {
+        img: srinathonPrizes,
+        caption: "Double Victory Cash Prize Envelopes",
+        detail:
+          "Official 1st Prize cash award envelopes for Team ZOCO — sponsored by Thaniya Technologies and Swizosoft.",
+      },
     ],
   },
   otherHonors: [
