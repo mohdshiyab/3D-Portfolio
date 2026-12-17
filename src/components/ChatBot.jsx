@@ -350,6 +350,9 @@ export default function ChatBot() {
                         <a
                           key={a.label}
                           href={a.href}
+                          onClick={() => {
+                            if (a.href.startsWith("#")) setIsOpen(false);
+                          }}
                           target={
                             a.href.startsWith("http") ? "_blank" : undefined
                           }

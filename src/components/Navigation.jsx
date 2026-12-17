@@ -1,10 +1,23 @@
 import React, { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { ArrowUpRight, ArrowDownRight, X, Command, Search } from "lucide-react";
-import { PERSONAL_INFO as me, HACKATHONS_DATA } from "../data/portfolioData";
+import {
+  PERSONAL_INFO as me,
+  HACKATHONS_DATA,
+  modes,
+  CERTIFICATIONS_DATA,
+} from "../data/portfolioData";
 import { chapters, fmt, jump, photos, work } from "../experience/data";
 import { Brand } from "./Hero";
 import { copyEmail } from "./Chapters";
-export function Menu({ close, show, toggle, reduced }) {
+export function Menu({
+  close,
+  show,
+  toggle,
+  reduced,
+  archive,
+  theme,
+  changeMode,
+}) {
   const [hover, set] = useState(0);
   return (
     <div className="menu">
@@ -38,6 +51,12 @@ export function Menu({ close, show, toggle, reduced }) {
         ))}
         <aside>
           <button onClick={() => show("profile")}>Recruiter view</button>
+          <button onClick={archive}>
+            Certifications ({CERTIFICATIONS_DATA.length})
+          </button>
+          <button onClick={changeMode}>
+            {theme === "dark" ? "Light" : "Dark"} theme
+          </button>
           <button onClick={toggle}>Motion {reduced ? "off" : "on"}</button>
           <button onClick={() => show("search")}>Search</button>
         </aside>
@@ -45,7 +64,18 @@ export function Menu({ close, show, toggle, reduced }) {
     </div>
   );
 }
-export function Palette({ show, open, close, toggle, reduced, changeMode }) {
+export function Palette({
+  show,
+  open,
+  close,
+  toggle,
+  reduced,
+  changeMode,
+  archive,
+  choose,
+  apply,
+  setAward,
+}) {
   const [q, type] = useState(""),
     [chosen, set] = useState(0),
     [msg, notice] = useState("");
@@ -55,16 +85,52 @@ export function Palette({ show, open, close, toggle, reduced, changeMode }) {
   };
   const commands = [
     ...chapters.map(([id, name]) => ["Go to " + name, () => go(id)]),
+    [
+      "Certifications (" + CERTIFICATIONS_DATA.length + ") · Credentials",
+      archive,
+    ],
+    [
+      "Education",
+      () => {
+        choose(1);
+        go("experience");
+      },
+    ],
+    [
+      "Awards · Achievements",
+      () => {
+        setAward(0);
+        go("hackathons");
+      },
+    ],
+    ["View Award Documents", () => show("inspect0")],
+    ["Event gallery", () => show("inspect1")],
+    ["All skills", () => go("skills")],
+    ["ETL demonstration", () => show("pipeline")],
+    [
+      "All projects",
+      () => {
+        apply("All");
+        go("projects");
+      },
+    ],
+    ["Call phone " + me.phone, () => (location.href = modes.tel)],
+    ["WhatsApp", () => window.open(modes.wa, "_blank", "noopener")],
+    ["Email " + me.email, () => (location.href = "mailto:" + me.email)],
+    ["Get in touch · " + me.location, () => show("message")],
+    [me.status + " · " + me.availability.join(" · "), () => go("contact")],
+    [me.preferences.join(" · "), () => go("contact")],
+    ["Toggle theme", changeMode],
     ["Recruiter overview", () => show("profile")],
     [
-      "Open assistant",
+      "Open AI assistant",
       () => {
         close();
         window.__openChat?.();
       },
     ],
     [
-      "Download résumé",
+      "Download resume",
       () => {
         close();
         const link = document.createElement("a");
@@ -78,8 +144,8 @@ export function Palette({ show, open, close, toggle, reduced, changeMode }) {
       async () => notice((await copyEmail()) ? "Email copied" : me.email),
     ],
     ["Turn motion " + (reduced ? "on" : "off"), toggle],
-    ...["github", "linkedin"].map((x) => [
-      "Open " + x,
+    ...Object.keys(me.socials).map((x) => [
+      "Open " + (x === "twitter" ? "X (Twitter)" : x),
       () => window.open(me.socials[x], "_blank", "noopener"),
     ]),
     ...work.map((p, i) => [p.title, () => open(i)]),
@@ -90,7 +156,6 @@ export function Palette({ show, open, close, toggle, reduced, changeMode }) {
       onKeyDown={(e) => {
         if (!commands.length) return;
         if (e.key === "Enter" && e.target.tagName === "INPUT") {
-          e.preventDefault();
           e.preventDefault();
           commands[chosen][1]();
         }
@@ -137,7 +202,9 @@ export function Dialog({ name, close, children }) {
       old = document.activeElement;
     el.showModal();
     document.body.classList.add("locked");
-    el.querySelector("input")?.focus();
+    if (name === "search") el.querySelector("input")?.focus();
+    else el.querySelector(".close")?.focus({ preventScroll: true });
+    el.scrollTop = 0;
     return () => {
       el.close();
       document.body.classList.remove("locked");

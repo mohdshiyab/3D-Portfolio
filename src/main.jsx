@@ -10,3 +10,4 @@ createRoot(document.querySelector("#root")).render(
   </React.StrictMode>,
 );
 import "./exhibition.css";
+import "./v5.css";

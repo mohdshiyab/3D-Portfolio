@@ -1,78 +1,57 @@
-# Shiyab — interactive portfolio
+# Shiyab · Portfolio V5
 
-A React and Three.js portfolio for Mohammad Shiyabuddeen. The project runs from the directory containing package.json. The seven positions on the bottom timeline are Home, About, Engineering, Work, Experience, Awards and Contact.
+A React and Vite portfolio with seven interactive chapters. The 3D stage and project film share a Three.js renderer. The archive opens independently at `#certifications`. The working tree is based on main at `fc8ff33a`, compared against the supplied `03098fa` archive.
 
 ## Run locally
 
-Use Node 22 or 24 and npm. This package was built with Node 24.24.0. In the extracted folder, run
+Use a current Node.js version compatible with Vite 6. The packaged project was checked with Node 24 and npm 11. Unzip, open a terminal in the folder containing package.json, then run
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000/). Use the local server so that module imports, image URLs and the chat endpoint resolve.
-
-For a production check run
+Open the localhost address printed by Vite. Use this mode for the local API middleware. To check the production client, run
 
 ```sh
 npm run build
 npm run preview
 ```
 
-Vite writes static files to dist. Preview serves the client only. The local dev server includes the chat API middleware. Production uses the Vercel function in api/chat.js. Keep the project root, the API directory and vercel.json together when connecting this code to an existing Vercel project. The build leaves your current deployment untouched.
+The preview server serves the compiled front end. It does not run Vercel serverless functions. The static site and assistant also work without credentials using local answers and email drafts.
 
-## Keep the integrations connected
+To create a standalone demo with all portraits and the résumé embedded, run `node offline.mjs`. It writes `Shiyab-V5.html` one directory above the source folder. Open this file directly in a modern browser. It uses the local assistant and email fallback. Its external links still need a connection.
 
-Restore your existing private .env.local in the project root, or copy .env.example to .env.local and fill in your values. Restart the dev server after a change.
+## Service configuration
 
-- GEMINI_API_KEY belongs on the server. Do not add a VITE_ prefix. The assistant sends requests to /api/chat and uses the local portfolio knowledge base if the service is unreachable. The handler allows the supplied Vercel domain and localhost development origins. Update the allowed origins if you change the domain.
-- Use the six VITE_FIREBASE_ variables listed in .env.example for your existing Firebase web app. Rebuild after changing them. The form writes to the contacts collection when configured. The included firestore.rules describes the expected access and validation. Keep your own project settings and review those rules before deploying them.
-- Without Firebase, the form opens an email draft. The visitor finishes sending it from the email app. The direct email, résumé and social links work independently.
-- Keep local environment files out of version control. This archive excludes credentials and dependency folders.
+The uploaded environment settings, Git history, local dependencies and build output are excluded. For a connected instance, keep the existing Vercel project settings or copy `.env.example` to an untracked `.env.local` and supply your own matching values. Restart Vite after changes.
 
-## Explore
+- The serverless `api/chat.js` route reads `GEMINI_API_KEY` on the server only. Never prefix this key with VITE. The client falls back to a local professional knowledge base when the route is unavailable. Credential lists use exact local records.
+- The Firebase web client reads the six VITE_FIREBASE values in the template. The contact service validates entries, writes to the contacts collection and applies a cooldown. Keep the corresponding Firestore rules in place. Without configuration, the form offers an email draft and does not mark it as sent.
+- The included Vercel configuration keeps the API route separate from the Vite SPA. No deployment or external writes were performed.
 
-| Where | Interaction |
-| --- | --- |
-| Home | Move the pointer left or right to turn the portrait and shift the camera. Scroll, tap the timeline or open the menu to navigate. |
-| About | Wheel down or swipe up to turn. Reverse to return. Drag the bottom strip or tap a thumbnail to select a project. Stop to hold the pose. Open the title to see its case study. |
-| About with a keyboard | Focus the thumbnail strip. Use arrows for one frame, Home for 01 and End for 61. Enter opens the active project. |
-| Work | Drag horizontally and release for momentum. The vertical wheel advances through the nine covers. Choose a number or use left and right arrows. Click the central artwork or View project. Escape or browser Back closes a case study. |
-| Engineering | Select one of five layers and run the ETL example with fictional data. |
-| Experience and Awards | Select a date, open a document, or zoom the award photo. |
-| Anywhere | Use the bottom chapter control, the header, Page Up and Page Down, or the menu. Search opens with / or Control/Command + K. Recruiter view gives a readable text summary. |
+## Navigation and content editing
 
-Open the menu to turn motion off. The site also respects the system motion preference. Append ?flat to the local address to preview image-based fallbacks. Portrait phones stack the About layout with a horizontal thumbnail strip. Narrow landscape screens retain the split.
+Scroll, use the bottom timeline, use arrow keys or open the menu. Ctrl+K, Cmd+K or / opens commands outside text fields. Escape closes the active dialog. Use the menu for motion settings and the header for theme, résumé and recruiter actions. Append `?flat` before a hash to explicitly try the fallback.
 
-## Implementation
+- `src/data/publicData.js` contains the public biography, contacts, jobs, education, awards, projects, testimonial, benchmark and recruiter technologies. `src/data/portfolioData.js` resolves image keys for Vite. The server imports the text-only module.
+- `src/data/credentials.js` contains 19 records. Keep slugs unique and permanent. Preserve IDs as strings. Only add a verification link after obtaining it from the issuer. Issuer colors and initials are in `src/components/Archive.jsx`. The curved plates use CSS perspective and physical side faces to avoid a second WebGL context.
+- `src/data/skillCatalog.js` contains the 44 individual skills used by the rotating toolkit and assistant.
+- `public/shiyab` contains the original 61 turn frames and 16 poses. The player keeps a bounded decoded window. Scroll, drag the strip or focus it and use arrows, Home and End. The WebGL hero uses a portrait relief and registered points. It is not a full head scan.
+- `src/experience` contains the shared clock and controls, stage, mesh constructors, film shaders and type artwork. The cups are symbolic. Original event photographs are available under Award Documents and Event gallery.
+- `src/components/common/DataEngineeringWidget.jsx` simulates six illustrative readings. The timing bars show the supplied historical numbers, separate from the browser animation.
+- `src/services/aiSystemPrompt.js` and `src/data/chatbotKnowledge.js` provide server and local assistant context. Keep all content safe for public use.
+- `public/resume` contains the supplied PDF. It uses “Data Engineering Intern”. The site uses “Trainee (QA / Software Testing)” and describes the data engineering work separately. Confirm the intended wording before making a public release.
 
-| Location | Purpose |
-| --- | --- |
-| src/data/portfolioData.js | Personal details, projects, employment, education, links and achievements from the original portfolio |
-| src/App.jsx and src/exhibition.css | Header, timeline, chapters, project details and responsive layout |
-| src/experience/control.js | Shared chapter state, wheel and pointer handling, progress damping, velocity, frame loop and keyboard actions |
-| src/experience/World.js | Persistent WebGL renderer, dot transition, intermediate targets, resizing, measured quality adjustments and context recovery |
-| src/experience/stage.js, glyphs.js and surface.js | Perspective grid, physical plinth, extruded letter meshes, lighting, depth relief, registered portrait points and materials |
-| src/ShiyabTurn.jsx and public/shiyab | Adaptation of the supplied scroll component. All 61 sequence files and 16 separate poses are included. The player decodes a moving window of frames and holds the last decoded frame while the next arrives. |
-| src/experience/film.js and editions.js | Adjacent subdivided surfaces, optical shader, original project-specific lettering, thumbnail strip and case-study expansion |
-| src/experience/objects.js | Procedural models of a workstation, campus, database equipment and award display |
-| src/components and src/services | Chatbot, menu, case studies, recruiter information, ETL example, Firebase contact flow and AI client |
+## QA
 
-One progress value from 0 to 1 drives the portrait frame, thumbnail position and About project title. The supplied poses cover a forward view through a right profile. The stage uses 16 poses with an estimated depth field and a mirrored left turn. The physical plinth and glyphs are real geometry. The portrait is a photographic relief with limited parallax. Its source has no unseen rear view. The gallery uses the nine existing project images. The small index, photo relief and individual covers have independent text or image fallbacks.
+The screenshot sets are in `qa/before` and `qa/after`. The baseline is the earlier 3D implementation, not the older two-dimensional design. See `qa/REVIEW.md` for scope and measurement limitations.
 
-The controller pauses the scene behind open dialogs and hidden tabs. It limits device pixel ratio, precompiles the film and transition shaders during startup, and reduces render resolution, samples and shadow work on slower frames. The About canvas is always 620 by 620 pixels. The frame cache is separate from WebGL quality settings.
-
-## Checks and assets
-
-The optional browser checks use Python, Playwright and Chromium. With the dev server already running, in a second terminal run
+Run `node --experimental-vm-modules qa/services.mjs` to check the dataset, API handler and contact service with mocked external calls. For browser tests install Python Playwright and its Chromium runtime. Start the local production preview in one terminal. In a second terminal, set the SITE environment variable to its localhost root with trailing slash, then run
 
 ```sh
-python -m pip install playwright
-python -m playwright install chromium
-python qa/smoke.py
+python qa/acceptance.py
+python qa/motion.py
 ```
 
-The smoke test uses a simulated chat response and an offline request, opens the contact form without sending it, and checks mouse, keyboard, emulated phone touch, reduced motion and WebGL context recovery. The test accepts SITE and CHROMIUM environment variables for alternate local setups. Screenshots and inspection notes are in qa.
-
-Project photos, résumé, WebPs, contact details and integration code come from the supplied materials. The reference recordings guided the interaction design. They are excluded from the package. See licenses and src/assets/skills/Devicon-LICENSE.txt for bundled typeface and library notices. Package versions are pinned in package-lock.json.
+Set CHROME only to override the Playwright browser executable. The browser tests are designed for this local copy with the template environment empty. They do not submit real contact messages.

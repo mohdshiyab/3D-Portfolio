@@ -27,7 +27,7 @@ export default function ShiyabTurn() {
       }
       const im = new Image();
       im.decoding = "async";
-      im.src = file(i);
+      im.src = window.previewAssets?.[file(i)] || file(i);
       cache.set(i, im);
       im.decode()
         .then(() => paint(i, im))

@@ -53,12 +53,14 @@ export function start(canvas, failed) {
     total = 0,
     lastShift = 0,
     loaded = 0,
+    previousTheme = null,
     previous = -1,
     printed = -1;
   // Lower the render budget only after a sustained run of late browser frames.
   // Hysteresis keeps quality from toggling on isolated slow frames or during drags.
   function quality(state, dt, t) {
-    if (state.transition || state.drag || t - lastShift < 2) return;
+    if (state.transition || state.drag || document.hidden || t - lastShift < 2)
+      return;
     samples++;
     total += dt;
     if (samples < (state.page === 3 ? 18 : 36)) return;
@@ -98,7 +100,7 @@ export function start(canvas, failed) {
         im.src = src;
       } else
         tex = loader.load(
-          src,
+          window.previewAssets?.[src] || src,
           (x) => {
             if (dead) x.dispose();
             else loaded++;
@@ -176,7 +178,7 @@ export function start(canvas, failed) {
     if (!w || !h) return;
     canvas.dataset.quality = ["low", "medium", "high"][budget];
     dpr = Math.min(
-      devicePixelRatio * [0.68, 0.82, 1][budget],
+      devicePixelRatio * [0.7, 0.86, 1][budget],
       w / h < 0.91 ? 1.7 : 1.55,
       Math.sqrt([475000, 925000, 1820000][budget] / (w * h)),
     );
@@ -224,10 +226,12 @@ export function start(canvas, failed) {
       !first &&
       state.page === 1 &&
       previous === loaded &&
+      previousTheme === state.light &&
       printed === state.about &&
       Math.abs(state.goal - state.about) < 1e-6
     )
       return;
+    previousTheme = state.light;
     previous = state.page === 1 && !state.transition ? loaded : -1;
     printed = state.about;
     const move = state.transition;
@@ -282,7 +286,8 @@ export function start(canvas, failed) {
           load("/shiyab/" + String(a).padStart(2, "0") + ".webp");
         for (const n of ["01", "61"]) {
           const image = new Image();
-          image.src = "/shiyab/turn" + n + ".webp";
+          const next = "/shiyab/turn" + n + ".webp";
+          image.src = window.previewAssets?.[next] || next;
         }
       };
       if (window.requestIdleCallback)

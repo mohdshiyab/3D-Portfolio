@@ -1,87 +1,38 @@
-import React, { useEffect, useState } from "react";
-import {
-  ArrowUpRight,
-  ZoomIn,
-  ZoomOut,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import React, { useState } from "react";
+import { ArrowUpRight, ZoomIn, ZoomOut, Download, Copy } from "lucide-react";
 import {
   PERSONAL_INFO as me,
   HACKATHONS_DATA as honors,
   EXPERIENCE_DATA as jobs,
   EDUCATION_DATA as schools,
   CERTIFICATIONS_DATA as certificates,
-  SKILLS_DATA,
+  TESTIMONIAL,
+  PRIMARY,
+  modes,
+  skillNames,
+  benchmark,
 } from "../data/portfolioData";
-import { work } from "../experience/data";
-
+import { work, jump } from "../experience/data";
 import { isFirebaseConfigured } from "../lib/firebase";
 import { saveContactMessage } from "../services/contactService";
-
 export function Inspect({ index }) {
-  const photos = honors.flagshipEvent.photos;
-  const [current, setCurrent] = useState(index || 0);
   const [zoom, toggle] = useState(false);
-
-  useEffect(() => {
-    setCurrent(index || 0);
-    toggle(false);
-  }, [index]);
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === "ArrowRight") {
-        setCurrent((p) => (p + 1) % photos.length);
-        toggle(false);
-      } else if (e.key === "ArrowLeft") {
-        setCurrent((p) => (p - 1 + photos.length) % photos.length);
-        toggle(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [photos.length]);
-
-  const item = photos[current] || photos[0];
+  const e = honors.flagshipEvent,
+    item = e.photos[index];
   return (
-    <div className="inspect">
+    <article className="inspect">
       <div className="inspectTop">
-        <span className="chapter inspectBadge">
-          Verified Proof · Document {current + 1} of {photos.length}
+        <span className="chapter">
+          {index ? "Event gallery" : "Award documents"}　 /　 {e.name}
         </span>
-        <div className="inspectActions">
-          <button
-            type="button"
-            className="round"
-            aria-label="Previous document"
-            onClick={() => {
-              setCurrent((p) => (p - 1 + photos.length) % photos.length);
-              toggle(false);
-            }}
-          >
-            <ChevronLeft />
-          </button>
-          <button
-            type="button"
-            className="round"
-            aria-label="Next document"
-            onClick={() => {
-              setCurrent((p) => (p + 1) % photos.length);
-              toggle(false);
-            }}
-          >
-            <ChevronRight />
-          </button>
-          <button
-            type="button"
-            aria-label={zoom ? "Zoom out" : "Zoom in"}
-            onClick={() => toggle(!zoom)}
-            className="round"
-          >
-            {zoom ? <ZoomOut /> : <ZoomIn />}
-          </button>
-        </div>
+        <button
+          type="button"
+          aria-label={zoom ? "Zoom out" : "Zoom in"}
+          onClick={() => toggle(!zoom)}
+          className="round"
+        >
+          {zoom ? <ZoomOut /> : <ZoomIn />}
+        </button>
       </div>
       <div className="inspectFrame">
         <img
@@ -94,91 +45,71 @@ export function Inspect({ index }) {
       <div className="inspectMeta">
         <h3>{item.caption}</h3>
         <p>{item.detail}</p>
-        <p className="inspectSub">
-          {honors.flagshipEvent.name} · {honors.flagshipEvent.track} ·{" "}
-          {honors.flagshipEvent.date} · {honors.flagshipEvent.organizer}
-        </p>
-        <p className="inspectSub">{honors.flagshipEvent.signatories}</p>
+        {!index && (
+          <>
+            <p>{e.citation}</p>
+            <p className="inspectSub">{e.signatories}</p>
+          </>
+        )}
       </div>
-    </div>
+    </article>
   );
 }
-
-export function Honors({ onInspect }) {
-  const { flagshipEvent, otherHonors } = honors;
+export function Quote() {
   return (
-    <div className="honorsView">
-      <div className="chapter">Honors &amp; Competitive Engineering</div>
-      <h2>{honors.headline}</h2>
-      <p className="honorsLead">
-        {flagshipEvent.name} · {flagshipEvent.scale} · {flagshipEvent.date} ·{" "}
-        {flagshipEvent.organizer}
+    <blockquote className="founder">
+      “{TESTIMONIAL.quote}”
+      <cite>
+        {TESTIMONIAL.author}, {TESTIMONIAL.organization}
+      </cite>
+    </blockquote>
+  );
+}
+export function Reach({ social = true }) {
+  const [result, set] = useState("");
+  return (
+    <div className="reach">
+      <div className="reachRow">
+        <a
+          className="magnet"
+          onPointerMove={(e) => {
+            const a = e.currentTarget;
+            a.style.transform =
+              "translate(" +
+              (e.clientX - a.getBoundingClientRect().left - a.offsetWidth / 2) *
+                0.045 +
+              "px,0)";
+          }}
+          onPointerLeave={(e) => (e.currentTarget.style.transform = "")}
+          href={"mailto:" + me.email}
+        >
+          {me.email}
+        </a>
+        <button
+          type="button"
+          onClick={async () =>
+            set((await copyEmail()) ? "Copied" : "Select address")
+          }
+        >
+          <Copy size={14} />
+          <span aria-live="polite">{result || "Copy email"}</span>
+        </button>
+      </div>
+      <div className="reachRow">
+        <a href={modes.tel}>{me.phone}</a>
+        <a href={modes.wa} rel="noreferrer" target="_blank">
+          WhatsApp ↗
+        </a>
+      </div>
+      <p>{me.location}</p>
+      <strong className="available">{me.status}</strong>
+      <p>{me.availability.join(" · ")}</p>
+      <p>
+        {me.preferences.slice(0, 2).join(" · ")}
+        <br />
+        {me.preferences[2]}
       </p>
-
-      <blockquote className="honorsQuote">
-        “{flagshipEvent.quote}”
-        <cite>— {flagshipEvent.team}</cite>
-      </blockquote>
-
-      <h3>First Prize Winning Tracks · {flagshipEvent.track}</h3>
-      <div className="honorsGrid two">
-        {flagshipEvent.wins.map((x) => (
-          <div className="honorCard featured" key={x.theme}>
-            <span className="honorTag">{x.badge}</span>
-            <h4>{x.theme}</h4>
-            <p>Sponsor: {x.sponsor}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="honorCitation">
-        <span className="honorLabel">Certificate Citation</span>
-        <p>{flagshipEvent.citation}</p>
-        <small>{flagshipEvent.signatories}</small>
-      </div>
-
-      <h3>Verification Proof &amp; Official Documents</h3>
-      <div className="honorsGrid two">
-        {flagshipEvent.photos.map((item, idx) => (
-          <button
-            type="button"
-            className="proofCard"
-            key={item.caption}
-            onClick={() => onInspect?.(idx)}
-          >
-            <img src={item.img} alt={item.caption} loading="lazy" />
-            <div>
-              <strong>{item.caption}</strong>
-              <span>{item.detail}</span>
-            </div>
-          </button>
-        ))}
-      </div>
-
-      <h3>Other Competitions &amp; Achievements</h3>
-      <div className="honorsGrid three">
-        {otherHonors.map((x) => (
-          <div className="honorCard" key={x.event}>
-            <span className="honorMeta">{x.event}</span>
-            <h4>{x.title}</h4>
-            <span className="honorOrg">{x.org}</span>
-            <p>{x.desc}</p>
-          </div>
-        ))}
-      </div>
-
-      <h3>Technical Certifications</h3>
-      <div className="honorsGrid two">
-        {certificates.map((x) => (
-          <div className="honorCard compact" key={x.title}>
-            <span className="honorTag subtle">{x.badge}</span>
-            <h4>{x.title}</h4>
-            <p>
-              {x.issuer} · {x.date}
-            </p>
-          </div>
-        ))}
-      </div>
+      {social && <Socials />}
     </div>
   );
 }
@@ -194,60 +125,141 @@ export function Socials() {
     </div>
   );
 }
-export function Recruiter({ open, onInspect }) {
+export function Recruiter({ open, show, close, archive }) {
+  const e = honors.flagshipEvent;
   return (
-    <article className="profile">
-      <div className="chapter">Recruiter overview</div>
+    <article className="profile pitch">
+      <div className="kicker">Recruiter overview　 /　 30-second pitch</div>
       <h2>{me.name}</h2>
-      <p>
-        {me.title} · {me.location}
-      </p>
-      <p>
-        I work on real-time communication, AI-assisted web applications and data
-        pipelines. My toolkit includes React, Node.js, PostgreSQL and Apache
-        Hop.
-      </p>
-      <a className="primary" href={me.resumeUrl} download>
-        Download résumé <ArrowUpRight size={15} />
-      </a>
-      <a href={"mailto:" + me.email}>{me.email}</a>
-      <Socials />
+      <h4>{me.title}</h4>
+      <div className="pitchHead">
+        <Reach />
+        <div>
+          <a className="primary" href={me.resumeUrl} download>
+            Download résumé <Download size={16} />
+          </a>
+          <a
+            className="textLink"
+            href={me.liveUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Portfolio website ↗
+          </a>
+          <button className="textLink" onClick={archive}>
+            Certifications ({certificates.length}) ↗
+          </button>
+          <button className="textLink" onClick={() => show("message")}>
+            Get in touch ↗
+          </button>
+        </div>
+      </div>
+      <div className="highlights">
+        {[
+          [
+            "Data Engineering at Scale",
+            benchmark.rows +
+              " rows in " +
+              benchmark.hop +
+              "s with Apache Hop, compared with " +
+              benchmark.pdi +
+              "s in PDI.",
+          ],
+          ["Frontend Performance Improvement", jobs[2].bullets[1]],
+          [
+            "Double First Prize Winner",
+            "Two tracks at SRINATHON 2.0, a national hackathon with approximately 300 teams.",
+          ],
+          [
+            "B.E. Computer Science",
+            schools[0].institution + " · " + schools[0].status,
+          ],
+        ].map(([a, b]) => (
+          <section key={a}>
+            <strong>{a}</strong>
+            <p>{b}</p>
+          </section>
+        ))}
+      </div>
+      <h3>Primary stack</h3>
+      <div className="tokens">
+        {PRIMARY.map((t) => (
+          <span key={t}>{t}</span>
+        ))}
+      </div>
+      <details>
+        <summary>All {skillNames.length} skills</summary>
+        <p>{skillNames.join(" · ")}</p>
+      </details>
       <h3>Experience</h3>
-      {jobs.map((x) => (
-        <section key={x.company}>
-          <h4>{x.company}</h4>
-          <small>
-            {x.duration} · {x.location}
-          </small>
-          <p>{x.role}</p>
+      {jobs.map((j) => (
+        <details key={j.company}>
+          <summary>
+            {j.company}
+            <small>
+              {j.role} · {j.location} · {j.duration}
+            </small>
+          </summary>
           <ul>
-            {x.bullets.map((b) => (
+            {j.bullets.map((b) => (
               <li key={b}>{b}</li>
             ))}
           </ul>
-        </section>
+        </details>
       ))}
-      <h3>Selected work</h3>
-      {work.slice(0, 3).map((x, i) => (
-        <button className="textLink" key={x.id} onClick={() => open(i)}>
-          {x.title} <ArrowUpRight size={14} />
-        </button>
-      ))}
+      <Quote />
       <h3>Education</h3>
-      {schools.map((x) => (
-        <p key={x.degree}>
-          {x.institution} · {x.degree} · {x.duration}
-        </p>
-      ))}
-      <h3>Skills</h3>
-      {SKILLS_DATA.map((x) => (
-        <p key={x.category}>
-          <strong>{x.category}</strong>
+      {schools.map((s) => (
+        <p key={s.degree}>
+          <strong>{s.degree}</strong> · {s.status}
           <br />
-          {x.skills.join(", ")}
+          {s.institution} · {s.duration}
         </p>
       ))}
-      <Honors onInspect={onInspect} />
+      <h3>Projects / {work.length}</h3>
+      <div className="pitchWork">
+        {work.map((p, i) => (
+          <button key={p.id} onClick={() => open(i)}>
+            <img src={p.image} alt="" loading="lazy" />
+            {p.title} ↗
+          </button>
+        ))}
+      </div>
+      <details>
+        <summary>Achievements</summary>
+        <p>
+          {e.name} · {e.team}
+        </p>
+        {e.wins.map((w) => (
+          <p key={w.theme}>
+            {w.badge} · {w.sponsor} · {w.theme}
+          </p>
+        ))}
+        {honors.otherHonors.map((o) => (
+          <p key={o.event}>
+            {o.event} · {o.desc}
+          </p>
+        ))}
+        <button onClick={() => show("inspect0")}>View Award Documents ↗</button>
+      </details>
+      <button className="primary" onClick={archive}>
+        Certifications ({certificates.length}) ↗
+      </button>
+      <div className="reachRow">
+        {["skills", "projects", "experience", "hackathons", "contact"].map(
+          (k, i) => (
+            <button
+              key={k}
+              onClick={() => {
+                close();
+                requestAnimationFrame(() => jump(k));
+              }}
+            >
+              {["Engineering", "Work", "Experience", "Awards", "Contact"][i]} ↗
+            </button>
+          ),
+        )}
+      </div>
     </article>
   );
 }
@@ -296,7 +308,7 @@ export function Form() {
   return (
     <form className="contactForm" onSubmit={submit}>
       <h2>Get in touch</h2>
-      <a href={"mailto:" + me.email}>{me.email}</a>
+      <Reach />
       {["name", "email", "subject", "message"].map((k) => (
         <label key={k}>
           {k}

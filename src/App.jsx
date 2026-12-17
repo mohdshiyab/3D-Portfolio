@@ -1,14 +1,24 @@
+import {
+  Introduction,
+  Biography,
+  Career,
+  Awards,
+  Contact,
+} from "./components/Stories";
 import React, { useState, useRef, useLayoutEffect } from "react";
 import {
   ArrowRight,
   ArrowLeft,
   ArrowUpRight,
-  ArrowDown,
   Download,
   Menu as Bars,
+  Command,
+  UserRound,
+  Moon,
+  Sun,
 } from "lucide-react";
 import gsap from "gsap";
-import { chapters, fmt, work, journey, jump } from "./experience/data";
+import { chapters, fmt, work, journey, jump, photos } from "./experience/data";
 import { z, controls } from "./experience/control";
 import {
   PERSONAL_INFO as me,
@@ -16,18 +26,13 @@ import {
 } from "./data/portfolioData";
 import { Brand } from "./components/Hero";
 import { Study } from "./components/Projects";
-import {
-  Inspect,
-  Recruiter,
-  Form,
-  Honors,
-  Socials,
-} from "./components/Chapters";
+import { Inspect, Recruiter, Form } from "./components/Chapters";
 import { Menu, Palette, Dialog } from "./components/Navigation";
 import Pipeline from "./components/common/DataEngineeringWidget";
 import ChatBot from "./components/ChatBot";
 import ShiyabTurn from "./ShiyabTurn";
 import Skills from "./components/Skills";
+const Archive = React.lazy(() => import("./components/Archive"));
 const short = [
   "Health System",
   "LiveConnect",
@@ -39,7 +44,7 @@ const short = [
   "Service-Hub",
   "Inventory",
 ];
-function Header({ show }) {
+function Header({ show, theme, changeMode }) {
   return (
     <header className="mast">
       <button
@@ -56,8 +61,40 @@ function Header({ show }) {
         <a href={me.socials.github} target="_blank" rel="noreferrer">
           GitHub <ArrowUpRight size={13} />
         </a>
-        <button className="recruit" onClick={() => show("profile")}>
-          Recruiter view
+        <button
+          className="mastAction"
+          aria-label="Command palette"
+          title="Command palette (Ctrl/⌘ K)"
+          onClick={() => show("search")}
+        >
+          <Command size={17} />
+          <span>K</span>
+        </button>
+        <a
+          className="mastAction"
+          aria-label="Download resume"
+          download
+          href={me.resumeUrl}
+        >
+          <Download size={16} />
+          <span>Résumé</span>
+        </a>
+        <button
+          className="mastAction theme"
+          aria-label={
+            "Switch to " + (theme === "dark" ? "light" : "dark") + " theme"
+          }
+          onClick={changeMode}
+        >
+          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
+        <button
+          className="mastAction recruit"
+          aria-label="Recruiter view"
+          onClick={() => show("profile")}
+        >
+          <UserRound size={17} />
+          <span>Recruiter view</span>
         </button>
         <button
           className="burger"
@@ -114,21 +151,7 @@ function About({ i, open }) {
         <ShiyabTurn />
       </div>
       <div className="biography">
-        <div className="bioTop">
-          <h1>Mohammad Shiyabuddeen</h1>
-          <p>
-            I build web apps for real-time conversations and work on data
-            pipelines at Stellapps in Bengaluru.
-          </p>
-          <div className="disciplines">
-            <div>
-              <small>Tools</small>React, Node.js, PostgreSQL
-            </div>
-            <div>
-              <small>Exploring</small>Voice AI, WebRTC, ETL
-            </div>
-          </div>
-        </div>
+        <Biography i={i} />
         <Playbill i={i} open={open} />
       </div>
       <div
@@ -166,10 +189,17 @@ function About({ i, open }) {
     </div>
   );
 }
-function Gallery({ i, open, seek, nudge }) {
+function Gallery({ i, open, seek, nudge, filter, apply }) {
   const p = work[i];
+  const [list, switchTo] = useState(false);
+  useLayoutEffect(() => {
+    z.list = list;
+    return () => {
+      z.list = false;
+    };
+  }, [list]);
   return (
-    <div className="reel">
+    <div className="reel" data-list={list}>
       <div
         className="strip"
         role="button"
@@ -185,21 +215,66 @@ function Gallery({ i, open, seek, nudge }) {
       >
         <img className="flatCover" src={p.image} alt={p.title} />
       </div>
-      <div className="reelLabel">
-        Selected work <span> / {fmt(i + 1)} of 09</span>
-      </div>
-      <div className="reelList" aria-label="Project index">
-        {work.map((entry, j) => (
-          <button
-            key={entry.id}
-            aria-label={"Select " + entry.title}
-            onClick={() => seek(j)}
-            aria-pressed={i === j}
-          >
-            {fmt(j + 1)}
-            <span>{short[j]}</span>
+      <div className="filterLine">
+        <div className="viewSwitch">
+          <button aria-pressed={!list} onClick={() => switchTo(false)}>
+            3D Gallery
           </button>
-        ))}
+          <span>
+            {fmt(z.pool.indexOf(i) + 1)} / {fmt(z.pool.length)}
+          </span>
+          <button aria-pressed={list} onClick={() => switchTo(true)}>
+            Project Index
+          </button>
+        </div>
+        <div className="filters">
+          {["All", "Full Stack", "AI & Tools", "Web3 & Cloud"].map((f) => (
+            <button
+              key={f}
+              aria-pressed={f === filter}
+              onClick={() => apply(f)}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+      </div>
+      {list && (
+        <section
+          data-scroll=""
+          className="projectIndex"
+          tabIndex="0"
+          aria-label="Project index"
+        >
+          {z.pool.map((j) => (
+            <button key={work[j].id} onClick={() => open(j)}>
+              <small>{fmt(j + 1)}</small>
+              <img src={work[j].image} alt="" />
+              <div>
+                <strong>{work[j].title}</strong>
+                <span>{work[j].subtitle}</span>
+              </div>
+              <em>{work[j].category}</em>
+              <ArrowUpRight size={18} />
+            </button>
+          ))}
+        </section>
+      )}
+      <div className="reelList" aria-label="Select a project">
+        {work.map(
+          (entry, j) =>
+            z.pool.includes(j) && (
+              <button
+                key={entry.id}
+                aria-label={"Select " + entry.title}
+                onClick={() => seek(j)}
+                aria-pressed={i === j}
+              >
+                {fmt(j + 1)}
+                <span>{short[j]}</span>
+              </button>
+            ),
+        )}
       </div>
       <div className="projectInfo" aria-live="polite">
         <div key={p.id} className="billFocus">
@@ -212,7 +287,7 @@ function Gallery({ i, open, seek, nudge }) {
           <p>{p.subtitle}</p>
         </div>
       </div>
-      <div className="galleryKeys">
+      <div className="galleryKeys" data-one={z.pool.length === 1}>
         <button aria-label="Previous project" onClick={() => nudge(-1)}>
           <ArrowLeft />
         </button>
@@ -226,7 +301,16 @@ function Gallery({ i, open, seek, nudge }) {
     </div>
   );
 }
-function OnStage({ page, job, setJob, show }) {
+function OnStage({
+  page,
+  job,
+  setJob,
+  show,
+  award,
+  setAward,
+  archive,
+  reduced,
+}) {
   const role = journey[job];
   const dates = ["2020", "2022", "Jan ’26", "Jul ’26", "Oct ’26"];
   const labels = [
@@ -242,7 +326,10 @@ function OnStage({ page, job, setJob, show }) {
     <>
       <div className="staticStage">
         {page === 0 || page === 6 ? (
-          <img src="/shiyab/01.webp" alt="Shiyab" />
+          <img
+            src={window.previewAssets?.["/shiyab/01.webp"] || "/shiyab/01.webp"}
+            alt="Shiyab"
+          />
         ) : (
           <img
             alt=""
@@ -257,140 +344,51 @@ function OnStage({ page, job, setJob, show }) {
         )}
         <b>{labels[page]}</b>
       </div>
-      {page === 0 && (
-        <div className="intro copy">
-          <h1>
-            Full-stack developer <br />
-            &amp; data engineer.
-          </h1>
-          <p>
-            I’m Mohammad Shiyabuddeen. I build real-time web apps and data
-            pipelines in Bengaluru, India.
-          </p>
-          <div className="act">
-            <a className="resume" href={me.resumeUrl} download>
-              Résumé <Download size={15} />
-            </a>
-            <button className="under" onClick={() => show("message")}>
-              Contact <ArrowUpRight size={14} />
-            </button>
-          </div>
-        </div>
-      )}
-      {page === 0 && (
-        <button className="startHint" onClick={() => jump("about")}>
-          <ArrowDown size={15} /> Scroll to explore
-        </button>
-      )}
-      {page === 4 && (
-        <>
-          <div className="copy career">
-            <div className="eyeline">{role.when}</div>
-            <h1 key={job}>{role.name}</h1>
-            <p>{role.role}</p>
-            <button className="under" onClick={() => show("profile")}>
-              Full experience <ArrowUpRight size={14} />
-            </button>
-          </div>
-          <div className="asideNote">
-            <div className="steps">
-              {dates.map((d, i) => (
-                <button
-                  key={i}
-                  aria-pressed={job === i}
-                  onClick={() => setJob(i)}
-                >
-                  {d}
-                </button>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-      {page === 5 && (
-        <>
-          <div className="copy awardsCopy">
-            <div className="eyeline">
-              {honors.flagshipEvent.name} · {honors.flagshipEvent.date}
-            </div>
-            <h1>Two first prizes.</h1>
-            <p>
-              {honors.flagshipEvent.team} · {honors.flagshipEvent.scale} ·{" "}
-              {honors.flagshipEvent.organizer}.
-            </p>
-            <div className="awardTracks">
-              {honors.flagshipEvent.wins.map((w) => (
-                <div className="awardTrack" key={w.theme}>
-                  <small>
-                    {w.badge} · {w.sponsor}
-                  </small>
-                  <span>{w.theme}</span>
-                </div>
-              ))}
-            </div>
-            <button className="under" onClick={() => show("honors")}>
-              All recognition &amp; certificates <ArrowUpRight size={14} />
-            </button>
-          </div>
-          <div className="awardTargets">
-            <button
-              aria-label="Inspect the certificate"
-              onClick={() => show("inspect0")}
-            />
-            <button
-              aria-label="Inspect the prizes"
-              onClick={() => show("inspect1")}
-            />
-          </div>
-          <div className="asideNote awardsAside">
-            <div className="eyeline">Other honors &amp; certs</div>
-            <div className="honorBrief">
-              {honors.otherHonors.map((h) => (
-                <button
-                  type="button"
-                  key={h.event}
-                  onClick={() => show("honors")}
-                >
-                  <strong>{h.title}</strong>
-                  <small>
-                    {h.event} · {h.org}
-                  </small>
-                </button>
-              ))}
-            </div>
-            <div className="choices">
-              {["Certificate", "Prizes"].map((a, i) => (
-                <button key={i} onClick={() => show("inspect" + i)}>
-                  {a} ↗
-                </button>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-      {page === 6 && (
-        <div className="copy hello">
-          <h1>Let’s work together.</h1>
-          <a href={"mailto:" + me.email}>{me.email}</a>
-          <div className="act">
-            <button className="resume" onClick={() => show("message")}>
-              Message <ArrowUpRight size={16} />
-            </button>
-            <a className="under" href={me.resumeUrl} download>
-              Résumé <Download size={14} />
-            </a>
-          </div>
-          <Socials />
-        </div>
-      )}
+      {page === 0 && <Introduction {...{ show, reduced }} />}
+      {page === 4 && <Career {...{ job, setJob, show }} />}
+      {page === 5 && <Awards {...{ award, setAward, show, archive }} />}
+      {page === 6 && <Contact show={show} />}
     </>
   );
 }
+function getTheme() {
+  try {
+    return localStorage.getItem("shiyabTheme") === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
 export default function App() {
+  const [award, honor] = useState(0),
+    [filter, setFilter] = useState("All"),
+    [theme, themeSet] = useState(getTheme),
+    [slug, focusRecord] = useState("");
+  const changeMode = () => themeSet((t) => (t === "dark" ? "light" : "dark"));
+  function setAward(k) {
+    z.award = k;
+    honor(k);
+  }
+  function apply(f, project) {
+    z.pool = work
+      .map((_, j) => j)
+      .filter(
+        (j) =>
+          f === "All" ||
+          work[j].category === f ||
+          (j === 0 && f === "AI & Tools"),
+      );
+    z.pos = z.target = project ?? 0;
+    z.index = z.pool[z.pos];
+    z.speed = 0;
+    select(z.index);
+    setFilter(f);
+    z.reflow = reduced ? 0 : 1;
+  }
   const [page, activate] = useState(0),
     [i, select] = useState(0),
     [a, about] = useState(0),
     [job, setJob] = useState(4);
+  const caseOrder = useRef(work.map((_, i) => i));
   const [modal, show] = useState(null),
     [index, setIndex] = useState(0),
     [reduced, reduce] = useState(
@@ -401,6 +399,21 @@ export default function App() {
     control = useRef(null),
     route = useRef(false),
     first = useRef(true);
+  useLayoutEffect(() => {
+    z.light = theme === "light";
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.scene = page;
+    document.documentElement.dataset.edition = page === 5 ? award : job;
+    try {
+      localStorage.setItem("shiyabTheme", theme);
+    } catch {}
+  }, [theme, page, award, job]);
+  const archive = () => {
+    if (!location.hash.startsWith("#certifications"))
+      history.pushState({ archive: true }, "", "#certifications");
+    focusRecord("");
+    show("archive");
+  };
   const go = (id) => {
       gsap.killTweensOf(z, "opening");
       z.opening = 0;
@@ -410,7 +423,18 @@ export default function App() {
     nudge = (d) => control.current?.nudge(d);
   const toggle = () => reduce((x) => !x);
   const open = (k, replace = false) => {
+    if (!replace)
+      caseOrder.current =
+        z.page === 3 && !document.querySelector("dialog[open]")
+          ? z.pool
+          : work.map((_, i) => i);
     const launch = () => {
+      if (z.page === 3 && z.pool.includes(k) && caseOrder.current === z.pool) {
+        z.target = z.pos = z.pool.indexOf(k);
+        z.index = k;
+        select(k);
+      }
+
       setIndex(k);
       show("study");
       history[replace ? "replaceState" : "pushState"](
@@ -426,6 +450,7 @@ export default function App() {
     if (
       !replace &&
       z.page === 3 &&
+      !z.list &&
       !document.querySelector("dialog[open]") &&
       !reduced
     ) {
@@ -443,6 +468,19 @@ export default function App() {
     } else launch();
   };
   function close() {
+    if (location.hash.startsWith("#certifications")) {
+      if (history.state?.credential || history.state?.archive) {
+        history.back();
+        return;
+      }
+      if (slug) {
+        history.replaceState(null, "", "#certifications");
+        focusRecord("");
+        return;
+      }
+      history.replaceState(null, "", "#hackathons");
+    }
+
     if (location.hash.startsWith("#project/")) {
       if (route.current && history.state?.study) {
         history.back();
@@ -467,6 +505,7 @@ export default function App() {
       select,
       open,
       job: setJob,
+      honor,
       paint(state) {
         const v = state.transition?.p ?? 1;
         const layer = ui.current;
@@ -514,9 +553,20 @@ export default function App() {
     function hash() {
       const id = location.hash.slice(1),
         k = work.findIndex((p) => id === "project/" + p.id);
+      if (id === "certifications" || id.startsWith("certifications/")) {
+        if (
+          (first.current ||
+            (!history.state?.archive && !history.state?.credential)) &&
+          z.page !== 5
+        )
+          driver.go("hackathons", true);
+        focusRecord(id.split("/")[1] || "");
+        show("archive");
+        return;
+      }
       if (k >= 0) {
         if (!route.current) {
-          z.pos = z.target = k;
+          apply("All", k);
           driver.go("projects", true);
         }
         setIndex(k);
@@ -527,7 +577,8 @@ export default function App() {
         show(null);
         gsap.killTweensOf(z, "opening");
         gsap.to(z, { opening: 0, duration: reduced ? 0 : 0.45 });
-        if (!restore) driver.go(id || "home", true);
+        if (!restore && chapters[z.page][0] !== (id || "home"))
+          driver.go(id === "awards" ? "hackathons" : id || "home", true);
       }
     }
     if (first.current) {
@@ -574,11 +625,23 @@ export default function App() {
     z.job = k;
     setJob(k);
   }
-  const props = { close, show, open, toggle, reduced };
+  const props = {
+    close,
+    show,
+    open,
+    toggle,
+    reduced,
+    archive,
+    changeMode,
+    choose,
+    theme,
+    setAward,
+    apply,
+  };
   return (
     <>
       <canvas className="world" ref={pad} aria-hidden="true" />
-      <Header show={show} />
+      <Header {...props} />
       <main
         tabIndex={-1}
         className="exhibit"
@@ -590,7 +653,14 @@ export default function App() {
         ) : page === 2 ? (
           <Skills onOpenPipeline={() => show("pipeline")} reduced={reduced} />
         ) : page === 3 ? (
-          <Gallery i={i} open={open} seek={seek} nudge={nudge} />
+          <Gallery
+            filter={filter}
+            apply={apply}
+            i={i}
+            open={open}
+            seek={seek}
+            nudge={nudge}
+          />
         ) : (
           <OnStage
             key={page}
@@ -598,31 +668,44 @@ export default function App() {
               page,
               job,
               setJob: choose,
+              award,
+              setAward,
+              archive,
+              reduced,
               show,
             }}
           />
         )}
       </main>
+      {page === 1 && z.transition?.from === 0 && !reduced && (
+        <aside aria-hidden="true" className="passage">
+          <img src={photos[2]} alt="" />
+          <div>
+            <em>Design. Develop. Test.</em>From first sketch to working
+            software.
+          </div>
+        </aside>
+      )}
       <Timeline page={page} go={go} />
       <ChatBot />
       {modal && (
         <Dialog name={modal} close={close}>
           {modal === "profile" ? (
-            <Recruiter open={open} onInspect={(k) => show("inspect" + k)} />
+            <Recruiter {...props} />
           ) : modal === "menu" ? (
             <Menu {...props} />
           ) : modal === "search" ? (
             <Palette {...props} />
           ) : modal === "study" ? (
-            <Study index={index} open={open} />
+            <Study index={index} open={open} order={caseOrder.current} />
           ) : modal === "pipeline" ? (
             <Pipeline />
           ) : modal === "message" ? (
             <Form />
-          ) : modal === "honors" ? (
-            <article className="profile">
-              <Honors onInspect={(k) => show("inspect" + k)} />
-            </article>
+          ) : modal === "archive" ? (
+            <React.Suspense fallback={<p>Loading archive…</p>}>
+              <Archive slug={slug} back={close} />
+            </React.Suspense>
           ) : (
             <Inspect index={Number(modal.at(-1))} />
           )}

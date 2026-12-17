@@ -2,35 +2,17 @@ import React, { useState } from "react";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { work, fmt } from "../experience/data";
 import { FEATURED_PROJECT as flagship } from "../data/portfolioData";
-const wrap = (n) => ((n % work.length) + work.length) % work.length;
 
 function Architecture() {
   const [step, set] = useState(0);
-  const phases = [
-    [
-      "Interface",
-      "Patients enter symptoms by voice or text in the React interface. They can also book a doctor’s appointment.",
-    ],
-    [
-      "Authentication",
-      "Clerk signs users in. Patients, doctors and administrators have different permissions for appointments and verification.",
-    ],
-    [
-      "API & data",
-      "Node.js and Express handle requests. MongoDB stores application records.",
-    ],
-    [
-      "Voice & AI",
-      "AssemblyAI transcribes speech, Gemini generates a text response and Vapi supports the voice interaction.",
-    ],
-    [
-      "Video & follow-up",
-      "WebRTC connects patients and doctors for video calls. The app also supports downloadable PDF summaries and medicine reminders.",
-    ],
-  ];
+  const phases = flagship.architecture.map((x) => [x.title, x.desc]);
   return (
     <div className="architecture">
-      <h3>Inside the application</h3>
+      <h3>Voice and clinical workflow</h3>
+      <div className="archNote">
+        <span>Voice interaction · steps 1–4</span>
+        <span>Separate appointment</span>
+      </div>
       <div className="layers">
         {phases.map(([k], i) => (
           <button key={k} onClick={() => set(i)} aria-pressed={i === step}>
@@ -39,7 +21,17 @@ function Architecture() {
           </button>
         ))}
       </div>
-      <p aria-live="polite">{phases[step][1]}</p>
+      <p aria-live="polite">
+        <strong>
+          {step === 4 ? "Separate video consultation" : "Voice and text"}
+        </strong>{" "}
+        · {phases[step][1]}
+      </p>
+      <p>
+        Clerk handles sign-in. Node.js and Express manage appointments and role
+        permissions, with records stored in MongoDB. Patients can also book a
+        WebRTC consultation with a doctor.
+      </p>
       <h3>Features</h3>
       <ul>
         {flagship.keyFeatures.map((x) => (
@@ -50,15 +42,15 @@ function Architecture() {
     </div>
   );
 }
-export function Study({ index, open }) {
+export function Study({ index, open, order }) {
   const p = work[index];
   return (
     <article className="caseStudy" key={index}>
       <div className="chapter">
-        {fmt(index + 1)} / {p.category}
+        {fmt(index + 1)} / {p.badge || p.category}
       </div>
       <h2>{p.title}</h2>
-      <p className="studyDeck">{p.subtitle}</p>
+      <p className="studyDeck">{p.tagline || p.subtitle}</p>
       <img
         className="caseImage"
         src={p.image}
@@ -89,14 +81,18 @@ export function Study({ index, open }) {
         <p className="tech">{p.tags.join("  ·  ")}</p>
       </div>
       {index === 0 && <Architecture />}
-      <div className="studyBottom">
-        <button
-          className="nextCase"
-          onClick={() => open(wrap(index + 1), true)}
-        >
-          Next project <ArrowRight />
-        </button>
-      </div>
+      {order.length > 1 && (
+        <div className="studyBottom">
+          <button
+            className="nextCase"
+            onClick={() =>
+              open(order[(order.indexOf(index) + 1) % order.length], true)
+            }
+          >
+            Next project <ArrowRight />
+          </button>
+        </div>
+      )}
     </article>
   );
 }

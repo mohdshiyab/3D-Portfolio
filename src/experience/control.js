@@ -4,6 +4,9 @@ export const limit = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const wrap = (v) => ((v % work.length) + work.length) % work.length;
 export const z = {
   page: 0,
+  pool: work.map((_, j) => j),
+  award: 0,
+  reflow: 0,
   about: 0,
   goal: 0,
   pos: 0,
@@ -26,6 +29,7 @@ export function controls({
   select,
   activate,
   job,
+  honor,
   open,
   canvas,
   reduced,
@@ -61,8 +65,9 @@ export function controls({
         fail();
       });
   } else fail();
+  const loop = (v) => ((v % z.pool.length) + z.pool.length) % z.pool.length;
   function update() {
-    const i = wrap(Math.round(z.pos));
+    const i = z.pool[loop(Math.round(z.pos))];
     if (i !== z.index) {
       z.index = i;
       select(i);
@@ -105,7 +110,8 @@ export function controls({
       if (reduced) z.about = z.goal;
     } else {
       const near = Math.round(z.pos);
-      z.target = near + wrap(i - near + 4) - 4;
+      const half = Math.floor(z.pool.length / 2);
+      z.target = near + loop(z.pool.indexOf(i) - near + half) - half;
       if (reduced) z.pos = z.target;
     }
     wheelTime = 0;
@@ -114,10 +120,13 @@ export function controls({
   }
   function nudge(dir) {
     if (z.page === 1) seek(limit(Math.round(z.goal * 8) + dir, 0, 8));
-    else if (z.page === 3) seek(wrap(Math.round(z.target) + dir));
+    else if (z.page === 3) seek(z.pool[loop(Math.round(z.target) + dir)]);
     else if (z.page === 4) {
       z.job = limit(z.job + dir, 0, 4);
       job(z.job);
+    } else if (z.page === 5) {
+      z.award = limit(z.award + dir, 0, 3);
+      honor(z.award);
     } else go(z.page + dir);
   }
   function scroll(d, x = 0) {
@@ -139,22 +148,39 @@ export function controls({
       // Vertical scrolling exits at either end. Horizontal gestures always wrap.
       if (
         !side &&
-        ((dir === 1 && z.index === 8) || (dir === -1 && z.index === 0)) &&
+        ((dir === 1 && z.index === z.pool.at(-1)) ||
+          (dir === -1 && z.index === z.pool[0])) &&
         now > bookend
       ) {
         go(z.page + dir);
         return;
       }
-      const lap = Math.floor(Math.round(z.pos) / 9);
+      const lap = Math.floor(Math.round(z.pos) / z.pool.length);
       z.target += limit(delta / 180, -1.28, 1.28);
-      if (!side) z.target = limit(z.target, lap * 9, lap * 9 + 8);
+      if (!side)
+        z.target = limit(
+          z.target,
+          lap * z.pool.length,
+          (lap + 1) * z.pool.length - 1,
+        );
       wheelTime = now;
       bookend = now + 545;
       if (reduced) z.pos = z.target;
     } else if (Math.abs(delta) > 4) go(z.page + dir);
   }
   function wheel(e) {
-    if (block() || e.ctrlKey || e.metaKey) return;
+    let pane = e.target.closest("[data-scroll]");
+    if (pane && pane.scrollHeight <= pane.clientHeight + 1)
+      pane = pane.parentElement?.closest("[data-scroll]");
+    if (
+      pane &&
+      pane.scrollHeight > pane.clientHeight + 1 &&
+      ((e.deltaY > 0 &&
+        pane.scrollTop + pane.clientHeight < pane.scrollHeight - 1) ||
+        (e.deltaY < 0 && pane.scrollTop > 1))
+    )
+      return;
+    if (z.list || block() || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     const k = e.deltaMode === 1 ? 19 : e.deltaMode === 2 ? innerHeight : 1;
     scroll(
@@ -163,11 +189,21 @@ export function controls({
     );
   }
   function down(e) {
-    if (e.button !== 0 || block() || z.transition || !e.isPrimary) return;
+    if (z.list || e.button !== 0 || block() || z.transition || !e.isPrimary)
+      return;
     const onTitle =
       e.pointerType === "touch" &&
       e.target.closest(".bill button,.projectInfo button");
-    if (!onTitle && e.target.closest("button,a,input,select,dialog")) return;
+    if (!onTitle && e.target.closest("button,a,input,select,dialog,summary"))
+      return;
+    const content = e.target.closest("[data-scroll]");
+    if (
+      content &&
+      (content.scrollHeight > content.clientHeight + 1 ||
+        content.closest(".stageText") ||
+        content.closest(".fullStory"))
+    )
+      return;
     const film = e.target.closest("[data-film]");
     if (film) {
       wheelTime = 0;
@@ -291,11 +327,21 @@ export function controls({
   }
   function key(e) {
     if (
+      z.list ||
       block() ||
       e.altKey ||
       e.ctrlKey ||
       e.metaKey ||
       e.target.closest("input,textarea,select")
+    )
+      return;
+    let pane = e.target.closest("[data-scroll]");
+    if (pane && pane.scrollHeight <= pane.clientHeight + 1)
+      pane = pane.parentElement?.closest("[data-scroll]");
+    if (
+      pane &&
+      pane.scrollHeight > pane.clientHeight + 1 &&
+      ["ArrowUp", "ArrowDown", "PageDown", "PageUp"].includes(e.key)
     )
       return;
     const dir = ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key) ? -1 : 1;
@@ -326,7 +372,7 @@ export function controls({
   }
   function frame(now) {
     request = requestAnimationFrame(frame);
-    if (document.hidden || block()) {
+    if (document.hidden || block() || (z.list && !z.transition)) {
       last = now;
       return;
     }
@@ -352,6 +398,7 @@ export function controls({
     z.speed = limit(z.speed, -12, 12);
     z.x += (z.mx - z.x) * (1 - Math.exp(-dt * 6));
     z.y += (z.my - z.y) * (1 - Math.exp(-dt * 6));
+    z.reflow = Math.max(0, z.reflow - elapsed * 2.4);
     const shifting = !!z.transition;
     if (z.transition) {
       age += Math.min(0.15, elapsed);
@@ -364,12 +411,14 @@ export function controls({
     const idle =
       !z.drag &&
       !shifting &&
+      !z.reflow &&
       z.about === z.goal &&
       z.pos === z.target &&
       !z.opening &&
       Math.abs(z.speed) < 0.01 &&
       Math.abs(z.x - z.mx) + Math.abs(z.y - z.my) < 0.001;
-    const interval = idle ? (z.page === 1 || z.page === 3 ? 150 : 39) : 0;
+    const interval =
+      idle && !(z.phase < 1) ? (z.page === 1 || z.page === 3 ? 150 : 39) : 0;
     if (now - lastPaint < interval) return;
     lastPaint = now;
     try {

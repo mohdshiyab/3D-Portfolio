@@ -34,11 +34,28 @@ const js = output
   .find((f) => f.type === "chunk")
   .code.replaceAll(pdf, binary(pdf, "application/pdf"))
   .replaceAll("</script", "<\\/script");
+const portraits = Object.fromEntries(
+  [
+    ...Array.from({ length: 16 }, (_, i) => String(i + 1).padStart(2, "0")),
+    ...Array.from(
+      { length: 61 },
+      (_, i) => "turn" + String(i + 1).padStart(2, "0"),
+    ),
+  ].map((id) => {
+    const file = "/shiyab/" + id + ".webp";
+    return [file, binary(file, "image/webp")];
+  }),
+);
 const doc = readFileSync("index.html", "utf8")
   .replace("/favicon.svg", binary("/favicon.svg", "image/svg+xml"))
   .replace("</head>", () => "<style>" + css + "</style></head>")
   .replace(
     /<script type="module".*?<\/script>/,
-    () => '<script type="module">' + js + "</script>",
+    () =>
+      '<script type="module">window.previewAssets=' +
+      JSON.stringify(portraits) +
+      ";" +
+      js +
+      "</script>",
   );
-writeFileSync("../Shiyab-Dimension.html", doc);
+writeFileSync("../Shiyab-V5.html", doc);

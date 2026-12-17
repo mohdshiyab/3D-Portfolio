@@ -18,7 +18,7 @@ void main(){
    float a=t*gap;
    x=1.64*sin(a*.63);
    z=-.49*(1.-cos(a));
-   y=mix(-.647,-.566,phone)+.03*cos(a*3.+.5)+position.y*mix(.285,.268,phone)*(.75+.27*cos(a*2.65));
+   y=mix(-.647,-.608,phone)+.03*cos(a*3.+.5)+position.y*mix(.285,.242,phone)*(.75+.27*cos(a*2.65));
    y+=velocity*.018*sin(a*4.);
    periphery=smoothstep(.13,.98,abs(x));
    angle=a;
@@ -114,6 +114,9 @@ export function createFilm(load) {
     const aspect = w / h,
       phone = aspect < 0.91,
       about = i === 1;
+    scene.background.setHex(
+      state.light ? 0xeeeae1 : about ? 0x130f0c : 0x09090a,
+    );
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     const pos = about ? state.about * 8 : state.pos;
@@ -121,16 +124,23 @@ export function createFilm(load) {
     for (let k = -6; k <= 6; k++) {
       const n = Math.round(pos) + k,
         mesh = strips[k + 6];
-      if (Math.abs(k) > limit) {
+      if (
+        Math.abs(k) > limit ||
+        (!about && state.pool.length === 1 && k !== 0)
+      ) {
         mesh.visible = false;
         continue;
       }
-      const id = ((n % 9) + 9) % 9,
+      const id = about
+          ? ((n % 9) + 9) % 9
+          : state.pool[
+              ((n % state.pool.length) + state.pool.length) % state.pool.length
+            ],
         tex = load(work[id].image);
       mesh.visible = !!tex.image;
       if (!mesh.visible) continue;
       const values = {
-        delta: n - pos,
+        delta: n - pos + (about ? 0 : state.reflow ** 3 * 0.8),
         strip: Number(about),
         velocity: Math.max(-1, Math.min(1, state.speed * 0.125)),
         aspect,
