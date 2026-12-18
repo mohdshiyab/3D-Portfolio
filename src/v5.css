@@ -81,6 +81,13 @@
   scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent)
     transparent;
 }
+.exhibit [data-scroll] {
+  touch-action: none;
+}
+.exhibit .projectIndex[data-scroll],
+.exhibit .process[data-scroll] {
+  touch-action: pan-y;
+}
 details summary {
   cursor: pointer;
   list-style: none;
@@ -120,7 +127,7 @@ details summary::-webkit-details-marker {
 .openingCopy {
   width: 26vw;
   top: 19%;
-  max-height: 65%;
+  max-height: 68%;
   overflow: auto;
   animation: letterIn 0.75s backwards;
 }
@@ -1472,7 +1479,7 @@ html[data-static="true"] .objectHits {
 }
 html[data-scene="4"] .stageLead,
 html[data-scene="5"] .stageLead {
-  touch-action: pan-y;
+  touch-action: none;
   scrollbar-width: thin;
 }
 #skills.toolkit .skillKeys button[aria-pressed="true"] {
@@ -1484,11 +1491,6 @@ html[data-scene="5"] .stageLead {
   }
 }
 @media (max-aspect-ratio: 91/100) {
-  .exhibit:has(.stageText),
-  .exhibit:has(.spread),
-  .exhibit:has(.process) {
-    touch-action: pan-y;
-  }
   .photograph,
   .scrubber,
   .objectHits,

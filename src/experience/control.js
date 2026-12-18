@@ -44,9 +44,31 @@ export function controls({
     velocity = 0,
     wheelTime = 0,
     bookend = 0,
-    lastPaint = 0;
+    lastPaint = 0,
+    wheelLast = 0,
+    wheelPrevAbs = 0,
+    wheelDir = 0,
+    wheelAccum = 0,
+    wheelInertia = false,
+    suppressClick = 0;
   const block = () =>
     !!document.querySelector('dialog[open],.orb[aria-expanded="true"]');
+  function scrollablePane(target, dir = 0) {
+    let pane = target?.closest?.("[data-scroll],.stageLead");
+    while (pane && pane.scrollHeight <= pane.clientHeight + 4) {
+      pane = pane.parentElement?.closest("[data-scroll],.stageLead");
+    }
+    if (!pane) return null;
+    if (!dir) return pane;
+    if (
+      (dir > 0 &&
+        Math.ceil(pane.scrollTop + pane.clientHeight) < pane.scrollHeight - 4) ||
+      (dir < 0 && pane.scrollTop > 4)
+    ) {
+      return pane;
+    }
+    return null;
+  }
   const staticView = location.search.includes("flat") || reduced;
   const fail = () => {
     engine?.dispose();
@@ -97,7 +119,8 @@ export function controls({
       z.transition = { from: prev, to: next, dir: next > prev ? 1 : -1, p: 0 };
       age = 0;
     } else z.transition = null;
-    lock = performance.now() + (instant ? 0 : 625);
+    wheelAccum = 0;
+    lock = performance.now() + (instant ? 0 : 340);
     bookend = 0;
     activate(next);
     document.querySelector(".exhibit")?.focus({ preventScroll: true });
@@ -132,54 +155,112 @@ export function controls({
   function scroll(d, x = 0) {
     const now = performance.now(),
       side = Math.abs(x) > Math.abs(d),
-      delta = side ? x : d;
-    const dir = Math.sign(delta);
-    if (!dir || z.transition || z.opening || now < lock || action) return;
+      delta = side ? x : d,
+      absDelta = Math.abs(delta),
+      dir = Math.sign(delta);
+    const gap = now - wheelLast;
+    wheelLast = now;
+
+    if (!dir) {
+      wheelPrevAbs = 0;
+      return;
+    }
+    if (gap > 110 || dir !== wheelDir) {
+      wheelInertia = false;
+      wheelAccum = 0;
+    } else if (wheelInertia && absDelta > wheelPrevAbs * 1.45 + 14) {
+      // Clear inertia lock on a new push while the previous tail was decaying.
+      wheelInertia = false;
+      wheelAccum = 0;
+    }
+    wheelPrevAbs = absDelta;
+    wheelDir = dir;
+
+    if (wheelInertia || z.opening || now < lock || action) return;
+    if (z.transition) {
+      const dur = innerWidth / innerHeight < 0.91 ? 0.36 : 0.48;
+      if (age / dur < 0.65) return;
+      z.transition = null;
+    }
+
     if (z.page === 1) {
       const atEdge = (dir < 0 && z.goal <= 0) || (dir > 0 && z.goal >= 1);
-      if (!side && atEdge && now > bookend) {
-        go(z.page + dir);
+      if (!side && atEdge) {
+        if (now >= bookend) {
+          wheelInertia = true;
+          wheelAccum = 0;
+          go(z.page + dir);
+        }
         return;
       }
-      z.goal = limit(z.goal + delta / Math.max(1200, innerHeight * 2.65));
-      if (!atEdge || now <= bookend) bookend = now + 215;
+      const nextGoal = limit(
+        z.goal + delta / Math.max(380, innerHeight * 0.45),
+      );
+      z.goal = nextGoal;
+      if (
+        !side &&
+        ((dir < 0 && nextGoal <= 0) || (dir > 0 && nextGoal >= 1))
+      ) {
+        bookend = now + 130;
+      }
       if (reduced) z.about = z.goal;
     } else if (z.page === 3) {
       // Vertical scrolling exits at either end. Horizontal gestures always wrap.
-      if (
-        !side &&
-        ((dir === 1 && z.index === z.pool.at(-1)) ||
-          (dir === -1 && z.index === z.pool[0])) &&
-        now > bookend
-      ) {
-        go(z.page + dir);
+      const curSlot = loop(Math.round(z.target));
+      const atEdge =
+        (dir === 1 && curSlot === z.pool.length - 1) ||
+        (dir === -1 && curSlot === 0);
+      if (!side && atEdge) {
+        if (
+          now >= bookend &&
+          Math.abs(z.target - Math.round(z.target)) < 0.48
+        ) {
+          wheelAccum += absDelta;
+          if (wheelAccum >= 18 || absDelta >= 18) {
+            wheelInertia = true;
+            wheelAccum = 0;
+            go(z.page + dir);
+          }
+        }
         return;
       }
       const lap = Math.floor(Math.round(z.pos) / z.pool.length);
-      z.target += limit(delta / 180, -1.28, 1.28);
-      if (!side)
-        z.target = limit(
-          z.target,
-          lap * z.pool.length,
-          (lap + 1) * z.pool.length - 1,
-        );
+      let step = limit(delta / 105, -1.28, 1.28);
+      if (
+        absDelta >= 40 &&
+        Math.abs(z.target - Math.round(z.target)) < 0.08 &&
+        Math.abs(step) < 0.56
+      ) {
+        step = dir * 0.56;
+      }
+      const prevRounded = Math.round(z.target);
+      z.target += step;
+      if (!side) {
+        const minTarget = lap * z.pool.length;
+        const maxTarget = (lap + 1) * z.pool.length - 1;
+        z.target = limit(z.target, minTarget, maxTarget);
+        const nextRounded = Math.round(z.target);
+        if (
+          nextRounded !== prevRounded &&
+          (nextRounded === minTarget || nextRounded === maxTarget)
+        ) {
+          bookend = now + 220;
+        }
+      }
       wheelTime = now;
-      bookend = now + 545;
       if (reduced) z.pos = z.target;
-    } else if (Math.abs(delta) > 4) go(z.page + dir);
+    } else {
+      wheelAccum += absDelta;
+      if (wheelAccum >= 18) {
+        wheelInertia = true;
+        wheelAccum = 0;
+        go(z.page + dir);
+      }
+    }
   }
   function wheel(e) {
-    let pane = e.target.closest("[data-scroll]");
-    if (pane && pane.scrollHeight <= pane.clientHeight + 1)
-      pane = pane.parentElement?.closest("[data-scroll]");
-    if (
-      pane &&
-      pane.scrollHeight > pane.clientHeight + 1 &&
-      ((e.deltaY > 0 &&
-        pane.scrollTop + pane.clientHeight < pane.scrollHeight - 1) ||
-        (e.deltaY < 0 && pane.scrollTop > 1))
-    )
-      return;
+    const dir = Math.sign(e.deltaY);
+    if (dir && scrollablePane(e.target, dir)) return;
     if (z.list || block() || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     const k = e.deltaMode === 1 ? 19 : e.deltaMode === 2 ? innerHeight : 1;
@@ -191,19 +272,15 @@ export function controls({
   function down(e) {
     if (z.list || e.button !== 0 || block() || z.transition || !e.isPrimary)
       return;
-    const onTitle =
-      e.pointerType === "touch" &&
-      e.target.closest(".bill button,.projectInfo button");
-    if (!onTitle && e.target.closest("button,a,input,select,dialog,summary"))
-      return;
-    const content = e.target.closest("[data-scroll]");
     if (
-      content &&
-      (content.scrollHeight > content.clientHeight + 1 ||
-        content.closest(".stageText") ||
-        content.closest(".fullStory"))
+      e.target.closest(
+        "header,nav,.orb,dialog,input,textarea,select,summary,.scrubber,.arc",
+      )
     )
       return;
+    if (e.pointerType === "mouse" && e.target.closest("button,a")) return;
+    const pane = scrollablePane(e.target);
+    if (pane && e.pointerType === "mouse") return;
     const film = e.target.closest("[data-film]");
     if (film) {
       wheelTime = 0;
@@ -218,13 +295,18 @@ export function controls({
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
+      prevY: e.clientY,
       prevX: e.clientX,
       last: now,
       shot: z.page === 1 ? z.about : z.pos,
       film: !!film,
+      pane,
+      startScrollTop: pane ? pane.scrollTop : 0,
+      scrollInner: false,
+      scrolled: false,
       axis: null,
     };
-    if (film || e.pointerType === "touch")
+    if (film && e.pointerType !== "touch")
       e.target.setPointerCapture?.(e.pointerId);
   }
   function move(e) {
@@ -240,11 +322,22 @@ export function controls({
     const a = action,
       dx = a.x - e.clientX,
       dy = a.y - e.clientY,
+      stepY = a.prevY - e.clientY,
       now = performance.now();
+    a.prevY = e.clientY;
     if (!a.axis && Math.hypot(dx, dy) > 5) {
       a.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-      if (e.pointerType === "touch")
+      if (e.pointerType === "touch") {
         document.querySelector(".exhibit")?.setPointerCapture?.(e.pointerId);
+        if (a.axis === "y" && a.pane) {
+          const dir = Math.sign(dy);
+          a.scrollInner =
+            (dir > 0 &&
+              Math.ceil(a.pane.scrollTop + a.pane.clientHeight) <
+                a.pane.scrollHeight - 4) ||
+            (dir < 0 && a.pane.scrollTop > 4);
+        }
+      }
     }
     if (a.axis === "x" && a.film) {
       z.drag = true;
@@ -268,8 +361,12 @@ export function controls({
       a.prevX = e.clientX;
       a.last = now;
       update();
+    } else if (a.axis === "y" && a.scrollInner && a.pane) {
+      const maxTop = Math.max(0, a.pane.scrollHeight - a.pane.clientHeight);
+      a.pane.scrollTop = limit(a.pane.scrollTop + stepY, 0, maxTop);
+      if (Math.abs(a.pane.scrollTop - a.startScrollTop) > 3) a.scrolled = true;
     } else if (a.axis === "y" && z.page === 1) {
-      const d = dy / (innerHeight * 1.47);
+      const d = dy / (innerHeight * 0.45);
       z.goal = z.about = limit(a.shot + d);
       update();
     }
@@ -284,6 +381,7 @@ export function controls({
       z.target = Math.round(z.pos);
       return;
     }
+    if (a.axis || a.scrolled) suppressClick = performance.now() + 120;
     const dx = a.x - e.clientX,
       dy = a.y - e.clientY;
     if (a.axis === "x" && a.film) {
@@ -293,14 +391,15 @@ export function controls({
         if (reduced) z.pos = z.target;
       } else z.goal = z.about;
       velocity = 0;
-    } else if (a.axis === "y" && Math.abs(dy) > 43) {
+    } else if (a.axis === "y" && Math.abs(dy) > 40) {
+      if (a.scrolled) return;
       const dir = Math.sign(dy);
-      if (
+      const rawGoal = a.shot + dy / (innerHeight * 0.45);
+      const atEdge =
         z.page !== 1 ||
-        (a.shot === 0 && dir < 0) ||
-        (a.shot === 1 && dir > 0)
-      )
-        go(z.page + dir);
+        (dir < 0 && (a.shot <= 0.14 || rawGoal < -0.25)) ||
+        (dir > 0 && (a.shot >= 0.86 || rawGoal > 1.25));
+      if (atEdge) go(z.page + dir);
     } else if (!a.axis && a.film) {
       const x = e.clientX / innerWidth - 0.5,
         phone = innerWidth / innerHeight < 0.91;
@@ -335,16 +434,12 @@ export function controls({
       e.target.closest("input,textarea,select")
     )
       return;
-    let pane = e.target.closest("[data-scroll]");
-    if (pane && pane.scrollHeight <= pane.clientHeight + 1)
-      pane = pane.parentElement?.closest("[data-scroll]");
+    const dir = ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key) ? -1 : 1;
     if (
-      pane &&
-      pane.scrollHeight > pane.clientHeight + 1 &&
-      ["ArrowUp", "ArrowDown", "PageDown", "PageUp"].includes(e.key)
+      ["ArrowUp", "ArrowDown", "PageDown", "PageUp"].includes(e.key) &&
+      scrollablePane(e.target, dir)
     )
       return;
-    const dir = ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key) ? -1 : 1;
     if (
       e.target.closest(".scrubber") &&
       [
@@ -383,12 +478,12 @@ export function controls({
     if (!z.drag) {
       z.about += (z.goal - z.about) * (1 - Math.exp(-dt * 19));
       if (Math.abs(z.about - z.goal) < 0.00035) z.about = z.goal;
-      if (wheelTime && now - wheelTime > 110) {
+      if (wheelTime && now - wheelTime > 170) {
         z.target = Math.round(z.target);
         wheelTime = 0;
         if (reduced) z.pos = z.target;
       }
-      z.pos += (z.target - z.pos) * (1 - Math.exp(-dt * 10));
+      z.pos += (z.target - z.pos) * (1 - Math.exp(-dt * 12));
       if (Math.abs(z.target - z.pos) < 0.0006) z.pos = z.target;
     }
     const value = z.page === 1 ? z.about * 8 : z.pos;
@@ -402,7 +497,7 @@ export function controls({
     const shifting = !!z.transition;
     if (z.transition) {
       age += Math.min(0.15, elapsed);
-      const p = limit(age / (innerWidth / innerHeight < 0.91 ? 0.59 : 0.84));
+      const p = limit(age / (innerWidth / innerHeight < 0.91 ? 0.36 : 0.48));
       z.transition.p = sCurve(p);
       if (p >= 1) z.transition = null;
     }
@@ -438,7 +533,15 @@ export function controls({
   function disengage() {
     if (!action) z.mx = z.my = 0;
   }
+  function blockDragClick(e) {
+    if (performance.now() < suppressClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClick = 0;
+    }
+  }
   document.documentElement.addEventListener("pointerleave", disengage);
+  window.addEventListener("click", blockDragClick, true);
   const events = [
     ["wheel", wheel],
     ["pointerdown", down],
@@ -456,6 +559,7 @@ export function controls({
     seek,
     dispose() {
       document.documentElement.removeEventListener("pointerleave", disengage);
+      window.removeEventListener("click", blockDragClick, true);
       active = false;
       cancelAnimationFrame(request);
       engine?.dispose();
