@@ -197,10 +197,7 @@ export function Recruiter({ open, show, close, archive }) {
           <summary>
             {j.company}
             <small>
-              {j.company.startsWith("Stellapps")
-                ? "Data Engineering Intern"
-                : j.role}{" "}
-              · {j.location} · {j.duration}
+              {j.role} · {j.location} · {j.duration}
             </small>
           </summary>
           <ul>

@@ -52,7 +52,7 @@ export const ABOUT_DATA = {
   story: [
     "I am a Full Stack Software Developer with a Bachelor of Engineering in Computer Science from Yenepoya Institute of Technology. My focus is at the intersection of scalable backend systems, data engineering pipelines, and modern AI integrations.",
 
-    "As a trainee at Stellapps Technologies in Bengaluru, I work on QA and data engineering, including production PostgreSQL schemas, optimized SQL queries, and automated ETL workflows with Pentaho and Apache Hop. Previously, I completed a MERN internship at SuprMentr Technologies—improving application responsiveness by 25%—and delivered freelance solutions for Evolbiz Technologies (UAE).",
+    "As a Data Engineering Intern at Stellapps Technologies in Bengaluru, I work on production PostgreSQL schemas, optimized SQL queries, automated ETL workflows with Pentaho and Apache Hop, and test automation. Previously, I completed a MERN internship at SuprMentr Technologies—improving application responsiveness by 25%—and delivered freelance solutions for Evolbiz Technologies (UAE).",
 
     "When I'm not writing clean code, I lead hackathon teams—earning two national-level First Prizes, including at SRINATHON 2.0—and create cinematic visuals through videography and UI/UX design.",
   ],
@@ -429,7 +429,7 @@ export const HACKATHONS_DATA = {
 
 export const EXPERIENCE_DATA = [
   {
-    role: "Trainee (QA / Software Testing)",
+    role: "Data Engineering Intern",
     company: "Stellapps Technologies Private Limited",
     location: "Bengaluru, Karnataka, India",
     focus: "Data engineering, ETL migration and test automation",

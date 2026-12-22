@@ -35,9 +35,9 @@ export const SUGGESTED_QUESTIONS = [
 // --- Formatted Responses ---
 
 const formatUniversalSummary = () =>
-  `Mohammad Shiyabuddeen (Shiyab) is a Full Stack Developer & Trainee working in data engineering and QA based in Bengaluru (Bangalore), Karnataka.\n\n` +
+  `Mohammad Shiyabuddeen (Shiyab) is a Full Stack Developer & Data Engineering Intern based in Bengaluru (Bangalore), Karnataka.\n\n` +
   `**Current Role:**\n` +
-  `• **Trainee working in data engineering and QA** at Stellapps Technologies (Bengaluru) working on PostgreSQL, SQL optimization, Linux, Pentaho PDI ETL workflows, and cron automation.\n\n` +
+  `• **Data Engineering Intern** at Stellapps Technologies (Bengaluru) working on PostgreSQL, SQL optimization, Linux, Pentaho PDI ETL workflows, and cron automation.\n\n` +
   `**Key Projects:**\n` +
   `• **Automated Health Management System**: AI Doctor with Gemini API, Vapi voice synthesis, AssemblyAI, and WebRTC video telemedicine.\n` +
   `• **NextGen-Hire**: Technical interview platform with collaborative code editor & WebRTC video.\n` +
@@ -49,7 +49,7 @@ const formatUniversalSummary = () =>
   `**Looking for:** Full Stack Developer, Data Engineering, and Backend/AI roles (Bengaluru office or remote).`;
 
 const formatStellappsExperience = () =>
-  `💼 **Trainee (QA / Software Testing) — Stellapps Technologies Private Limited**\n` +
+  `💼 **Data Engineering Intern — Stellapps Technologies Private Limited**\n` +
   `📍 Bengaluru, India · Oct 2026 – Present\n\n` +
   `**Core Responsibilities & Impact:**\n` +
   jobs[0].bullets[0] +
@@ -61,7 +61,7 @@ const formatStellappsExperience = () =>
 
 const formatAllExperience = () =>
   `💼 **Professional Experience & Internships:**\n\n` +
-  `1. **Stellapps Technologies Private Limited — Trainee working in data engineering and QA**\n` +
+  `1. **Stellapps Technologies Private Limited — Data Engineering Intern**\n` +
   `   • Oct 2026 – Present | Bengaluru, India\n` +
   `   • Production PostgreSQL on Linux, relational constraints, indexing, and SQL multi-table JOINs/aggregations.\n` +
   `   • High-volume CSV batch ingestion with PostgreSQL \\copy and consistency validation.\n` +
@@ -78,7 +78,7 @@ const formatAllExperience = () =>
 
 const formatTellMeAboutYourself = () =>
   `Mohammad Shiyabuddeen (Shiyab) is a Computer Science Engineering graduate with experience in full-stack web development, AI-integrated applications, and entry-level data engineering.\n\n` +
-  `Currently, he works as a **Trainee working in data engineering and QA at Stellapps Technologies** in Bengaluru, where he manages PostgreSQL databases, authors optimized SQL queries, and builds automated ETL pipelines using Pentaho and Linux cron jobs.\n\n` +
+  `Currently, he works as a **Data Engineering Intern at Stellapps Technologies** in Bengaluru, where he manages PostgreSQL databases, authors optimized SQL queries, and builds automated ETL pipelines using Pentaho and Linux cron jobs.\n\n` +
   `Previously, he completed a MERN internship at SuprMentr Technologies—achieving a 25% boost in application responsiveness—and delivered production web platforms for Evolbiz (UAE). He specializes in solving practical engineering problems and shipping reliable software.`;
 
 const formatWhyHire = () =>
@@ -174,7 +174,7 @@ const formatCareerGoals = () =>
   `🎯 **Target Roles & Location Preferences:**\n\n` +
   `Mohammad is targeting software engineering and data roles:\n` +
   `• Full Stack Developer (React / Node / Next.js)\n` +
-  `• Trainee working in data engineering and QA / Junior Data Engineer (PostgreSQL / ETL / SQL)\n` +
+  `• Data Engineering Intern / Junior Data Engineer (PostgreSQL / ETL / SQL)\n` +
   `• Backend Developer (Node.js / Express / SQL)\n` +
   `• AI / Web Applications Developer\n\n` +
   `📍 **Location**: Based in Bengaluru (Bangalore), Karnataka. Open to full-time Bengaluru office roles, hybrid, and remote opportunities.\n` +
@@ -187,7 +187,7 @@ const formatContact = () =>
   `• **GitHub**: [GitHub Profile — @mohdshiyab](https://github.com/mohdshiyab)\n` +
   `• **Email**: [${PERSONAL_INFO.email}](mailto:${PERSONAL_INFO.email})\n` +
   `• **Location**: Bengaluru (Bangalore), Karnataka, India\n` +
-  `• **Current Role**: Trainee working in data engineering and QA at Stellapps Technologies\n` +
+  `• **Current Role**: Data Engineering Intern at Stellapps Technologies\n` +
   `• **Status**: ${PERSONAL_INFO.status} (Open to Bengaluru Office & Remote)\n` +
   `• **Portfolio**: [shiyab.vercel.app](https://shiyab.vercel.app)`;
 
@@ -261,7 +261,7 @@ const TOPICS = [
     ],
     response: () =>
       `• **Who I am:** I am Mohammad Shiyabuddeen's official portfolio AI assistant, designed to help visitors explore his skills, experience, and projects.\n\n` +
-      `• **Who Shiyab is:** Mohammad Shiyabuddeen (Shiyab) is a Full-Stack Developer & Trainee working in data engineering and QA at Stellapps Technologies in Bengaluru. He builds modern web apps (React, Next.js, Node.js), scalable PostgreSQL data pipelines, and AI-powered systems.`,
+      `• **Who Shiyab is:** Mohammad Shiyabuddeen (Shiyab) is a Full-Stack Developer & Data Engineering Intern at Stellapps Technologies in Bengaluru. He builds modern web apps (React, Next.js, Node.js), scalable PostgreSQL data pipelines, and AI-powered systems.`,
     actions: contactActions,
   },
 
@@ -978,7 +978,7 @@ const getUniversalAnswer = (query) => {
     text:
       `I'm here to help you learn all about **Mohammad Shiyabuddeen (Shiyab)**!\n\n` +
       `Here are some things you can ask me about:\n` +
-      `• **Current Role:** Trainee working in data engineering and QA at Stellapps Technologies (PostgreSQL, Linux, ETL)\n` +
+      `• **Current Role:** Data Engineering Intern at Stellapps Technologies (PostgreSQL, Linux, ETL)\n` +
       `• **Featured Project:** Automated Health Management System with WebRTC & AI triage\n` +
       `• **Other Projects:** NextGen-Hire, LiveConnect, Service-Hub\n` +
       `• **Technical Stack:** React, Next.js, Node.js, Python, PostgreSQL, REST APIs\n` +

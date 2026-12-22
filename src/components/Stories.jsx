@@ -222,9 +222,13 @@ export function Career({ job: k, setJob, show }) {
               : ["Puttur, Karnataka", "Moodbidri, Karnataka"][k]}{" "}
             ·{" "}
             {
-              ["Education", "Education", "Internship", "Freelance", "Trainee"][
-                k
-              ]
+              [
+                "Education",
+                "Education",
+                "Internship",
+                "Freelance",
+                "Internship",
+              ][k]
             }
           </p>
           <p>{intros[k]}</p>
