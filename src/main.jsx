@@ -11,3 +11,5 @@ createRoot(document.querySelector("#root")).render(
 );
 import "./exhibition.css";
 import "./v5.css";
+import "./turntable.css";
+import "./studio.css";

@@ -1,3 +1,8 @@
+import { BookOpen, GraduationCap, Building2, Code2, Database, Trophy, PenTool, Boxes, Mic2 } from "lucide-react";
+function Medal({index}){
+  const Mark=[BookOpen,GraduationCap,Building2,Code2,Database,Trophy,PenTool,Boxes,Mic2][index];
+  return <div className="medallion" aria-hidden="true" key={index}><Mark strokeWidth={1.2}/><span>{index<5?"EXPERIENCE":"AWARDS"}　/　0{index<5?index+1:index-4}</span></div>
+}
 import React, { useEffect, useState } from "react";
 import { ArrowUpRight, Download, ArrowDown } from "lucide-react";
 import {
@@ -11,70 +16,20 @@ import {
 import { jump, journey, fmt } from "../experience/data";
 import { z } from "../experience/control";
 import { Reach, Quote, Socials } from "./Chapters";
-export function Introduction({ show, reduced }) {
-  const [role, change] = useState(0),
-    [panel, toggle] = useState(false);
-  useEffect(() => {
-    if (reduced) return;
-    const timer = setInterval(() => change((r) => (r + 1) % 3), 3300);
-    return () => clearInterval(timer);
-  }, [reduced]);
+import StudioFallback from "./StudioFallback";
+export function Introduction({reduced}) {
   return (
     <>
-      <section className="openingCopy" data-scroll="">
-        <div className="kicker role">
-          <span key={role}>{hero.roles[role]}</span>
-        </div>
-        <h1>
-          {hero.headline.line1}
-          <br />
-          {hero.headline.line2Prefix}
-          <em>{hero.headline.line2Highlight}</em>
-        </h1>
-        <strong>{me.title}</strong>
-        <div className="sub">{me.subTitle}</div>
-        <p>{hero.bio}</p>
-        <div className="act">
-          <a className="resume" href={me.resumeUrl} download>
-            Résumé <Download size={14} />
-          </a>
-          <button className="under" onClick={() => show("message")}>
-            Contact <ArrowUpRight size={14} />
-          </button>
+      <StudioFallback reduced={reduced}/>
+      <div className="turnSurface" title="Drag the stage to rotate" aria-hidden="true" />
+      <section className="studioRole">
+        <div className="studioName" aria-hidden="true"><span className="ruleRed" aria-hidden="true"/>{me.name}</div>
+        <h1><span className="sr-only">Mohammad Shiyabuddeen, </span>Full-stack<br/> developer</h1>
+        <div className="studioActions">
+          <button onClick={()=>jump("projects")}>View work <ArrowUpRight /></button>
+          <a href={me.resumeUrl} download>Résumé <ArrowDown /></a>
         </div>
       </section>
-      <aside className="numbers">
-        {hero.stats.slice(0, 3).map((x) => (
-          <div key={x.label}>
-            <b>{x.value}</b>
-            <span>{x.label}</span>
-          </div>
-        ))}
-        <button onClick={() => toggle(!panel)}>Design. Develop. Test. ↗</button>
-      </aside>
-      {panel && (
-        <div className="process" data-scroll="">
-          <img src={hero.skillsPhoto} alt="Shiyab" />
-          <div>
-            <button className="under" onClick={() => toggle(false)}>
-              ← Back
-            </button>
-            <h2>Design. Develop. Test.</h2>
-            <p>From first sketch to working software.</p>
-            <p>{hero.bio}</p>
-            <p>{hero.scriptMotto}</p>
-            <em>
-              {hero.stats[3].value} {hero.stats[3].label}
-            </em>
-            <button className="under" onClick={() => show("message")}>
-              {hero.taglinePrompt} ↗
-            </button>
-          </div>
-        </div>
-      )}
-      <button className="startHint" onClick={() => jump("about")}>
-        <ArrowDown size={14} /> Scroll to explore
-      </button>
     </>
   );
 }
@@ -97,7 +52,7 @@ export function Biography({ i }) {
               read(false);
             }}
           >
-            {fmt(j + 1)} {name}
+            <span>{fmt(j + 1)} </span>{name}
           </button>
         ))}
         <button aria-expanded={expanded} onClick={() => read(!expanded)}>
@@ -111,14 +66,18 @@ export function Biography({ i }) {
           alt="Shiyab"
         />
         {n === 0 ? (
-          <h1>{bio.headline}</h1>
+          <h1>Hi, I’m Shiyab.</h1>
         ) : n === 1 ? (
           <h1>From web apps to data pipelines</h1>
         ) : (
           <h1>Design, film &amp; hackathons</h1>
         )}
-        <p>{bio.story[n]}</p>
-        <blockquote>“{bio.quote}”</blockquote>
+        <p>{[
+          "I’m a full-stack developer from Puttur, now based in Bengaluru. My team built a healthcare app that brings voice consultations, appointment booking and video calls together.",
+          "At Stellapps, I test software and work with PostgreSQL and ETL pipelines. I also build real-time web apps with React, Node.js and WebRTC.",
+          "I love the part of a hackathon where a rough sketch becomes something people can try. My team won two first prizes at SRINATHON 2.0."
+        ][n]}</p>
+        <button className="skillJump" onClick={()=>jump("skills")}>Explore skills <ArrowUpRight size={16}/></button>
       </div>
       {expanded && (
         <section className="fullStory" tabIndex="0" data-scroll="">
@@ -204,15 +163,15 @@ export function Career({ job: k, setJob, show }) {
           ))}
         </div>
       )}
-      <div className="switchRail">
+      <Medal index={k}/><div className="switchRail chronology">
         {dates.map((x, j) => (
           <button key={x} aria-pressed={j === k} onClick={() => setJob(j)}>
-            {x}
+            {x}<small>{["Science","Engineering","Internship","Freelance","Stellapps"][j]}</small>
           </button>
         ))}
       </div>
       <section className="stageText" data-scroll="" key={k}>
-        <div className="stageLead">
+        <div className="stageLead" data-scroll="">
           <div className="kicker">{item.when}</div>
           <h1>{item.name}</h1>
           <h2>{item.role}</h2>
@@ -232,7 +191,8 @@ export function Career({ job: k, setJob, show }) {
             }
           </p>
           <p>{intros[k]}</p>
-          <strong>{tech[k]}</strong>
+          <button className="skillJump" onClick={()=>jump("hackathons")}>Awards &amp; certificates <ArrowUpRight size={15}/></button>
+          <div className="stackList">{tech[k].split(" · ").map(t=><span key={t}>{t}</span>)}</div>
           {!job && <div className="completion">{item.info[0]}</div>}
           {k === 4 && (
             <button className="under" onClick={() => show("pipeline")}>
@@ -313,16 +273,18 @@ export function Awards({ award: k, setAward, archive, show }) {
     o = all[k];
   return (
     <>
+      <Medal index={5+k}/>
       <div className="switchRail prizeRail">
-        <button onClick={() => setAward(0)} aria-pressed={k === 0}>
-          Achievements
+        <button onClick={() => setAward((k+1)%all.length)} aria-label="Next achievement">
+          Award {k+1} / {all.length} →
         </button>
         <button className="certLink" onClick={archive}>
           Certifications ({certs.length}) ↗
         </button>
       </div>
+      <div className="eventTabs">{all.map((a,i)=><button key={i} onClick={()=>setAward(i)} aria-pressed={i===k}>{["Srinathon","Yenspectrum","Unfold","ISTE"][i]}</button>)}</div>
       <section className="stageText awardsPage" data-scroll="" key={k}>
-        <div className="stageLead">
+        <div className="stageLead" data-scroll="">
           <div className="kicker">{k ? o.org : e.date}</div>
           <h1>{k ? o.event : e.name}</h1>
           <h2>{k ? o.title : "Two first prizes"}</h2>
@@ -386,7 +348,7 @@ export function Awards({ award: k, setAward, archive, show }) {
               </button>
             ))}
           </div>
-          <div className="evidence">
+          {k===0 && <div className="evidence">
             {["View Award Documents", "Event gallery"].map((x, j) => (
               <button
                 className="under"
@@ -397,7 +359,7 @@ export function Awards({ award: k, setAward, archive, show }) {
                 {x} ↗
               </button>
             ))}
-          </div>
+          </div>}
         </div>
       </section>
     </>

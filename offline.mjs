@@ -18,7 +18,7 @@ const { output } = await build({
     modulePreload: false,
     rollupOptions: { output: { inlineDynamicImports: true } },
   },
-  define: Object.fromEntries(
+  define: { "import.meta.env.VITE_ENABLE_CHAT_API":"false", ...Object.fromEntries(
     [
       "API_KEY",
       "AUTH_DOMAIN",
@@ -27,7 +27,7 @@ const { output } = await build({
       "MESSAGING_SENDER_ID",
       "APP_ID",
     ].map((x) => ["import.meta.env.VITE_FIREBASE_" + x, '""']),
-  ),
+  )},
 });
 const css = output.find((f) => f.fileName.endsWith(".css")).source;
 const js = output
@@ -58,4 +58,4 @@ const doc = readFileSync("index.html", "utf8")
       js +
       "</script>",
   );
-writeFileSync("../Shiyab-V5.html", doc);
+writeFileSync("Shiyab-Turntable.html", doc);

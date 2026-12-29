@@ -346,17 +346,10 @@ export function createStage(load) {
   const top = new T.SpotLight(0xffb354, 0, 11, 0.72, 0.74, 1.4);
   top.position.set(-1, 5.7, -0.14);
   scene.add(kick, top, top.target);
-  const palette = [
-    [0x131510, 0xffb259, 0x477f49],
-    [0x101a17, 0xffcf82, 0x67ad8d],
-    [0x080e20, 0x7b52ff, 0x268dff],
-    [0x0a1020, 0xff9c4f, 0x3971ed],
-    [0x041314, 0x11f7e4, 0x208bff],
-    [0x200710, 0xffbd51, 0xfe2548],
-    [0x1d0b1b, 0xfa64ab, 0xad86ff],
-    [0x110929, 0x7646ff, 0xa968ff],
-    [0x1b0f08, 0xe28a35, 0xffc465],
-  ];
+  // Neutral studio lighting with a red edge on the plinth. Warm metal
+  // reflections distinguish the award objects from the career models.
+  const careerLights = [0x0c0c0e, 0xff3949, 0xbdc9d7];
+  const awardLights = [0x100d0d, 0xffc875, 0xff4755];
   const target = new T.Color(),
     tint = new T.Color(),
     wash = new T.Color();
@@ -382,9 +375,9 @@ export function createStage(load) {
     }
     state.phase = phase;
     const [bg, accent, reflect] =
-      palette[id] ||
+      (custom && (id < 5 ? careerLights : awardLights)) ||
       (i === 2
-        ? [0x03101b, 0x2185ff, 0x14dcc7]
+        ? [0x0b0b0d, 0xf94355, 0x90939a]
         : [i === 6 ? 0x11060a : 0x09090a, 0xe32844, 0xe8152c]);
     const fade = phase >= 1 ? 1 : 1 - Math.pow(1 - phase, 4);
     tint.setHex(accent);

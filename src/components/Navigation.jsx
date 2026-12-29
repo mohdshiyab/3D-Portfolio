@@ -26,7 +26,7 @@ export function Menu({
           key={hover}
           alt=""
           src={
-            [...photos, HACKATHONS_DATA.flagshipEvent.photos[0].img, photos[0]][
+            [...photos, HACKATHONS_DATA.flagshipEvent.photos[1].img, photos[0]][
               hover
             ]
           }

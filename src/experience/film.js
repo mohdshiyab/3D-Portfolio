@@ -2,16 +2,19 @@ import { createEditions } from "./editions";
 import * as T from "three";
 import { work } from "./data";
 const curveVertex = `
-uniform float delta,strip,velocity,aspect,open,phone,lean,ratio;
+uniform float delta,strip,velocity,aspect,open,phone,lean,ratio,coverArt;
 varying vec2 v,cropped;varying float periphery,sheen,focusWeight;
 void main(){
  v=uv;
  float t=position.x+delta;
  float x,y,z,angle;
- float ar=strip>.5?mix(.81*aspect,2.1*aspect,phone):mix(.90*aspect,2.62*aspect,phone);
+ float ar=strip>.5?mix(.81*aspect,2.1*aspect,phone):mix(1.29*aspect,2.86*aspect,phone);
  vec2 crop=vec2(min(1.,ar/ratio),min(1.,ratio/ar));
  cropped=(uv-.5)*crop+.5;
- if(ratio>1.45&&strip<.5)cropped.x-=.5*(1.-crop.x);
+ // The healthcare artwork contains embedded typography. Fit the entire
+ // print to the frame instead of cutting letters off on wider screens.
+ if(coverArt>.5&&strip<.5)cropped=(uv-.5)/crop+.5;
+ else if(ratio>1.45&&strip<.5)cropped.x-=.5*(1.-crop.x);
  focusWeight=1.-smoothstep(.08,1.,abs(delta));
  if(strip>.5){
    float gap=mix(.217,.458,phone);
@@ -23,18 +26,18 @@ void main(){
    periphery=smoothstep(.13,.98,abs(x));
    angle=a;
  }else{
-   float a=t*mix(.628,1.48,phone);
+   float a=t*mix(1.02,1.48,phone);
    float center=a+velocity*.105;
-   float bend=mix(.42,.165,phone);
+   float bend=mix(.095,.103,phone);
    x=a*(1.+bend*a*a)+velocity*.037*cos(a*3.)*cos(uv.y*3.14159);
-   float height=mix(.684,.516,phone)+bend*3.87*center*center;
+   float height=mix(.79,.516,phone)+bend*2.1*min(center*center,2.4);
    height+=abs(velocity)*.12*cos(a*3.);
-   y=position.y*height+(1.-.48*phone)*(x*(.11+lean*.27+velocity*.19)+.085*sin(3.9*a+velocity*1.55));
+   y=position.y*height+(1.-.48*phone)*(x*(.018+lean*.12+velocity*.11)+.045*sin(3.9*a+velocity*1.55));
    y+=mix(.116,.068,phone);
    z=min(1.92,.41*a*a);
    x=mix(x,t*1.78,open);
    y=mix(y,position.y*1.59,open);
-   periphery=smoothstep(.31,1.08,abs(x))*(1.-open);
+   periphery=smoothstep(.48,1.04,abs(x))*(1.-open);
    angle=a;
  }
  sheen=exp(-abs(angle-.48)*3.)*(1.-open);
@@ -50,6 +53,7 @@ uniform float delta,strip,velocity,open,ratio,aspect,phone;
 uniform sampler2D pic,ink;uniform float samples;
 void main(){
  vec2 uv=cropped;
+ float paper=step(0.,min(uv.x,uv.y))*step(max(uv.x,uv.y),1.);
  float blur=strip>.5?0.:periphery*(4.1+abs(velocity)*.88);
  vec3 c=texture2D(pic,uv,blur).rgb;
  if(samples>1.5&&strip<.5 && periphery>.06){
@@ -74,14 +78,14 @@ void main(){
    c+=.09*pow(v.y,8.);
    if(v.y<.028)c=mix(c,vec3(.95,.93,.87),focusWeight);
  }
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(mix(vec3(.038),c,paper),1.);
 }`;
 export function createFilm(load) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(40, 1, 0.1, 100);
   scene.background = new T.Color(0x09090a);
   const editions = createEditions();
-  const geometry = new T.PlaneGeometry(1, 1, 52, 16);
+  const geometry = new T.PlaneGeometry(1, 1, 64, 18);
   const strips = Array.from({ length: 13 }, () => {
     const uniforms = {};
     for (const key of [
@@ -95,6 +99,7 @@ export function createFilm(load) {
       "ink",
       "pic",
       "ratio",
+      "coverArt",
     ])
       uniforms[key] = { value: 0 };
     const mesh = new T.Mesh(
@@ -115,12 +120,12 @@ export function createFilm(load) {
       phone = aspect < 0.91,
       about = i === 1;
     scene.background.setHex(
-      state.light ? 0xeeeae1 : about ? 0x130f0c : 0x09090a,
+      state.light ? 0xeeeae1 : about ? 0x101011 : 0x09090a,
     );
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     const pos = about ? state.about * 8 : state.pos;
-    const limit = about ? (phone ? 3 : 6) : phone ? 1 : 2;
+    const limit = about ? (phone ? 3 : 6) : 1;
     for (let k = -6; k <= 6; k++) {
       const n = Math.round(pos) + k,
         mesh = strips[k + 6];
@@ -149,7 +154,8 @@ export function createFilm(load) {
         lean: state.y,
         ink: about ? tex : editions.draw(id),
         pic: tex,
-        ratio: work[id].aspect,
+        ratio: tex.image.width / tex.image.height || work[id].aspect,
+        coverArt: Number(id === 0),
       };
       for (const key in values) mesh.material.uniforms[key].value = values[key];
     }

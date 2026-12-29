@@ -23,15 +23,6 @@ const resumeActions = () => [
   { label: "LinkedIn Profile", href: PERSONAL_INFO.socials.linkedin },
 ];
 
-export const SUGGESTED_QUESTIONS = [
-  "Tell me about yourself",
-  "Tell me about Stellapps internship",
-  "Tell me about the AI Health project",
-  "What are your technical skills?",
-  "Any hackathon wins?",
-  "Why should we hire you?",
-];
-
 // --- Formatted Responses ---
 
 const formatUniversalSummary = () =>
@@ -1039,6 +1030,9 @@ const facts = (query) => {
   const me = PERSONAL_INFO;
   const q = query.toLowerCase();
   const result = (text, actions = []) => ({ text, actions });
+  if (/\b(sql|postgresql|etl|pentaho|data pipelines?)\b/.test(q) && !/certific|credential/.test(q)) {
+    return result("At Stellapps, Shiyab works as a Data Engineering Intern on PostgreSQL, ETL migration with Pentaho and Apache Hop, and test automation. Open Experience and choose Stellapps to try the pipeline demo.", [{ label: "Explore experience", href: "#experience" }]);
+  }
   const archive = { label: "All credentials (19)", href: "#certifications" };
   if (/certific|credential|credly|badge/.test(q)) {
     const scope = creds.filter(

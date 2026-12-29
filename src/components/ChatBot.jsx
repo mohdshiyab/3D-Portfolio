@@ -1,8 +1,17 @@
 import React, { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, Sparkles, ExternalLink } from "lucide-react";
 import { PERSONAL_INFO } from "../data/portfolioData";
-import { SUGGESTED_QUESTIONS, getAnswer } from "../data/chatbotKnowledge";
-import { askAI } from "../services/aiService";
+const SUGGESTED_QUESTIONS = [
+  "Tell me about yourself",
+  "Tell me about Stellapps internship",
+  "Tell me about the AI Health project",
+  "How do you use SQL and ETL?",
+  "Any hackathon wins?",
+  "Why should we hire you?",
+];
+
+// Keep the answer bank and API client off the initial rendering path.
+const loadAssistant = () => import("../services/aiService");
 
 const INITIAL_MESSAGE = {
   sender: "bot",
@@ -194,7 +203,8 @@ export default function ChatBot() {
 
   useEffect(() => {
     if (isOpen) {
-      const t = setTimeout(() => inputRef.current?.focus(), 300);
+      loadAssistant().catch(() => {});
+      const t = setTimeout(() => inputRef.current?.focus(), 200);
       const onKey = (e) => {
         if (e.key === "Escape") {
           setIsOpen(false);
@@ -220,7 +230,8 @@ export default function ChatBot() {
     setIsTyping(true);
 
     try {
-      const response = await askAI(historySnapshot, trimmed);
+      const { askAI, getAnswer } = await loadAssistant();
+      const response = await askAI(historySnapshot, trimmed).catch(() => getAnswer(trimmed));
       setMessages((prev) => [
         ...prev,
         {
@@ -230,17 +241,15 @@ export default function ChatBot() {
           source: response.source,
         },
       ]);
-    } catch (err) {
-      console.warn("Real AI error, falling back to local engine:", err);
-      const fallback = getAnswer(trimmed);
-      setMessages((prev) => [
-        ...prev,
-        {
-          sender: "bot",
-          text: fallback.text,
-          actions: fallback.actions,
-        },
-      ]);
+    } catch {
+      setMessages((prev) => [...prev, {
+        sender: "bot",
+        text: "The assistant couldn’t load. You can still explore the portfolio or contact Shiyab directly.",
+        actions: [
+          { label: "View projects", href: "#projects" },
+          { label: "Email Shiyab", href: "mailto:" + PERSONAL_INFO.email },
+        ],
+      }]);
     } finally {
       setIsTyping(false);
     }
@@ -265,8 +274,9 @@ export default function ChatBot() {
           <X size={20} />
         ) : (
           <>
-            <i />
-            <b />
+            <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 0C13.6 8.5 15.5 10.4 24 12 15.5 13.6 13.6 15.5 12 24 10.4 15.5 8.5 13.6 0 12 8.5 10.4 10.4 8.5 12 0Z"/>
+            </svg>
             <span>Ask me about Shiyab</span>
           </>
         )}
@@ -291,7 +301,7 @@ export default function ChatBot() {
               <div className="text-sm font-semibold text-white truncate flex items-center gap-1.5">
                 <span>Ask about {PERSONAL_INFO.shortName}</span>
                 <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#FF2A2A]/20 border border-[#FF2A2A]/35 text-[#ff6877] font-semibold">
-                  AI
+                  {messages.at(-1)?.source === "gemini-serverless" ? "AI" : "Q&A"}
                 </span>
               </div>
               <div className="text-[11px] text-gray-400 font-mono flex items-center gap-1.5">

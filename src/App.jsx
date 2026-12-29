@@ -44,82 +44,28 @@ const short = [
   "Service-Hub",
   "Inventory",
 ];
-function Header({ show, theme, changeMode }) {
-  return (
-    <header className="mast">
-      <button
-        className="nameplate"
-        aria-label="Home"
-        onClick={() => jump("home")}
-      >
-        <Brand />
-        <span>Shiyab</span>
-      </button>
-      <nav>
-        <button onClick={() => jump("about")}>About</button>
-        <button onClick={() => jump("projects")}>Work</button>
-        <a href={me.socials.github} target="_blank" rel="noreferrer">
-          GitHub <ArrowUpRight size={13} />
-        </a>
-        <button
-          className="mastAction"
-          aria-label="Command palette"
-          title="Command palette (Ctrl/⌘ K)"
-          onClick={() => show("search")}
-        >
-          <Command size={17} />
-          <span>K</span>
-        </button>
-        <a
-          className="mastAction"
-          aria-label="Download resume"
-          download
-          href={me.resumeUrl}
-        >
-          <Download size={16} />
-          <span>Résumé</span>
-        </a>
-        <button
-          className="mastAction theme"
-          aria-label={
-            "Switch to " + (theme === "dark" ? "light" : "dark") + " theme"
-          }
-          onClick={changeMode}
-        >
-          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-        </button>
-        <button
-          className="mastAction recruit"
-          aria-label="Recruiter view"
-          onClick={() => show("profile")}
-        >
-          <UserRound size={17} />
-          <span>Recruiter view</span>
-        </button>
-        <button
-          className="burger"
-          aria-label="Menu"
-          onClick={() => show("menu")}
-        >
-          <Bars size={19} />
-        </button>
-      </nav>
-    </header>
-  );
+function Header({ show }) {
+  return <header className="studioNav">
+    <button className="signature" aria-label="Shiyab home" onClick={() => jump("home")}><Brand /></button>
+    <nav aria-label="Main">
+      <button onClick={() => jump("about")}>About</button>
+      <button onClick={() => jump("projects")}>Work</button>
+      <button onClick={() => jump("contact")}>Contact <ArrowUpRight size={19} strokeWidth={2}/></button>
+      <button aria-label="Menu" title="Menu" className="indexMenu" onClick={() => show("menu")}><span/><span/></button>
+    </nav>
+  </header>;
 }
 function Timeline({ page, go }) {
+  const count = chapters.length;
+  const progress = page / (count - 1);
   return (
-    <nav aria-label="Chapter timeline" className="chapters">
-      <i className="needle" style={{ "--page": page }} />
-      {chapters.map(([id, title], i) => (
-        <button
-          key={id}
-          onClick={() => go(i)}
-          aria-label={title}
-          aria-current={page === i ? "step" : undefined}
-        >
-          <small>{fmt(i + 1)}</small>
-          <span>{title}</span>
+    <nav className="chapterTrack" aria-label="Chapter timeline" style={{ "--progress": progress }}>
+      <div className="track"><i /></div>
+      {chapters.map(([id, label], n) => (
+        <button key={id} onClick={() => go(n)} aria-label={label}
+          aria-current={page === n ? "step" : undefined}>
+          <small>{fmt(n + 1)}</small>
+          <span>{n === 0 ? "Intro" : label}</span>
         </button>
       ))}
     </nav>
@@ -147,7 +93,7 @@ function Playbill({ i, open }) {
 function About({ i, open }) {
   return (
     <div className="spread">
-      <div className="photograph">
+      <div className="photograph" data-film="portrait">
         <ShiyabTurn />
       </div>
       <div className="biography">
@@ -159,7 +105,7 @@ function About({ i, open }) {
         role="slider"
         tabIndex="0"
         data-film="about"
-        aria-label="Portrait and projects"
+        aria-label="Portrait and projects" aria-description="Drag or use left and right arrow keys. Enter opens the selected project."
         aria-valuenow={Math.round(z.about * 60) + 1}
         aria-valuemin="1"
         aria-valuemax="61"
@@ -171,7 +117,7 @@ function About({ i, open }) {
           }
         }}
       >
-        <div className="stripFlat">
+        <div className="stripFlat" aria-hidden="true">
           {work.map((p, j) => (
             <img
               key={p.id}
@@ -213,7 +159,12 @@ function Gallery({ i, open, seek, nudge, filter, apply }) {
           }
         }}
       >
-        <img className="flatCover" src={p.image} alt={p.title} />
+        <div className="flatDeck" key={p.id} aria-hidden="true">
+         {(z.pool.length===1?[0]:[-1,0,1]).map(offset=>{
+           const idx=z.pool[(z.pool.indexOf(i)+offset+z.pool.length)%z.pool.length]??i;
+           return <img className={offset<0?"leftCover":offset>0?"rightCover":"mainCover"} src={work[idx].image} key={offset} draggable="false" alt="" />;
+         })}
+        </div>
       </div>
       <div className="filterLine">
         <div className="viewSwitch">
@@ -266,7 +217,7 @@ function Gallery({ i, open, seek, nudge, filter, apply }) {
             z.pool.includes(j) && (
               <button
                 key={entry.id}
-                aria-label={"Select " + entry.title}
+                aria-label={fmt(j + 1) + " " + short[j] + " · Select " + entry.title}
                 onClick={() => seek(j)}
                 aria-pressed={i === j}
               >
@@ -324,7 +275,7 @@ function OnStage({
   ];
   return (
     <>
-      <div className="staticStage">
+      {page !== 0 && <div className="staticStage">
         {page === 0 || page === 6 ? (
           <img
             src={window.previewAssets?.["/shiyab/01.webp"] || "/shiyab/01.webp"}
@@ -343,7 +294,7 @@ function OnStage({
           />
         )}
         <b>{labels[page]}</b>
-      </div>
+      </div>}
       {page === 0 && <Introduction {...{ show, reduced }} />}
       {page === 4 && <Career {...{ job, setJob, show }} />}
       {page === 5 && <Awards {...{ award, setAward, show, archive }} />}
@@ -458,7 +409,7 @@ export default function App() {
       gsap.killTweensOf(z, "opening");
       gsap.to(z, {
         opening: 1,
-        duration: 0.48,
+        duration: document.documentElement.classList.contains("dimensional") ? 0.38 : 0.14,
         ease: "power2.inOut",
         onComplete: () => {
           if (z.page === 3) launch();
@@ -511,6 +462,9 @@ export default function App() {
         const layer = ui.current;
         if (layer.classList.contains("printing") !== !!state.transition)
           layer.classList.toggle("printing", !!state.transition);
+        if (state.page !== 3 || reduced) {
+          if (layer.style.getPropertyValue("--mist")) layer.style.removeProperty("--mist");
+        }
         const target =
           state.page === 1 ? Math.round(state.about * 8) : state.index;
         if (state.page === 1) {
@@ -530,11 +484,11 @@ export default function App() {
             last = target;
           }
         }
-        if ((state.page === 1 || state.page === 3) && !reduced) {
-          const q = state.page === 1 ? state.about * 8 : state.pos;
+        if (state.page === 3 && !reduced) {
+          const q = state.pos;
           const blur =
             Math.max(0, Math.abs(q - Math.round(q)) - 0.24) *
-            26 *
+            7 *
             Math.min(1, Math.abs(state.speed) / 1.8);
           if (layer.style.getPropertyValue("--mist") !== blur.toFixed(1) + "px")
             layer.style.setProperty("--mist", blur.toFixed(1) + "px");
@@ -644,7 +598,7 @@ export default function App() {
       <Header {...props} />
       <main
         tabIndex={-1}
-        className="exhibit"
+        className="exhibit" data-motion={reduced?"off":"on"}
         aria-label={chapters[page][1]}
         ref={ui}
       >
@@ -677,15 +631,6 @@ export default function App() {
           />
         )}
       </main>
-      {page === 1 && z.transition?.from === 0 && !reduced && (
-        <aside aria-hidden="true" className="passage">
-          <img src={photos[2]} alt="" />
-          <div>
-            <em>Design. Develop. Test.</em>From first sketch to working
-            software.
-          </div>
-        </aside>
-      )}
       <Timeline page={page} go={go} />
       <ChatBot />
       {modal && (

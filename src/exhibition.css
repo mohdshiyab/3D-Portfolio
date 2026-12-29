@@ -244,9 +244,8 @@ a {
 }
 @keyframes letterIn {
   from {
-    filter: blur(7px);
-    transform: translateY(11px);
-    opacity: 0.23;
+    transform: translateY(7px);
+    opacity: 0.64;
   }
 }
 .eyeline,

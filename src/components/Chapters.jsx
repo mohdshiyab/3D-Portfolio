@@ -197,7 +197,8 @@ export function Recruiter({ open, show, close, archive }) {
           <summary>
             {j.company}
             <small>
-              {j.role} · {j.location} · {j.duration}
+              {j.role}{" "}
+              · {j.location} · {j.duration}
             </small>
           </summary>
           <ul>

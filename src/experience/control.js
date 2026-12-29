@@ -18,6 +18,7 @@ export const z = {
   y: 0,
   mx: 0,
   my: 0,
+  spin: 0,
   opening: 0,
   speed: 0,
   drag: false,
@@ -45,6 +46,9 @@ export function controls({
     wheelTime = 0,
     bookend = 0,
     lastPaint = 0,
+    lastOpening = -1,
+    lastPosition = NaN,
+    lastPage = -1,
     wheelLast = 0,
     wheelPrevAbs = 0,
     wheelDir = 0,
@@ -76,7 +80,7 @@ export function controls({
     document.documentElement.dataset.static = "true";
   };
   document.documentElement.dataset.motion = reduced ? "off" : "on";
-  if (!staticView) {
+  if (!staticView && canvas.getContext("webgl2",{antialias:true,alpha:false,powerPreference:"high-performance"})) {
     delete document.documentElement.dataset.static;
     import("./World")
       .then(({ start }) => {
@@ -274,7 +278,7 @@ export function controls({
       return;
     if (
       e.target.closest(
-        "header,nav,.orb,dialog,input,textarea,select,summary,.scrubber,.arc",
+        "header,nav,.orb,dialog,input,textarea,select,summary,.arc",
       )
     )
       return;
@@ -300,6 +304,8 @@ export function controls({
       last: now,
       shot: z.page === 1 ? z.about : z.pos,
       film: !!film,
+      portrait: film?.dataset.film === "portrait",
+      spin: z.spin,
       pane,
       startScrollTop: pane ? pane.scrollTop : 0,
       scrollInner: false,
@@ -315,8 +321,10 @@ export function controls({
         z.mx = z.my = 0;
         return;
       }
-      z.mx = e.clientX / innerWidth - 0.5;
-      z.my = 0.5 - e.clientY / innerHeight;
+      if (!reduced && (engine || z.page === 0)) {
+        z.mx = e.clientX / innerWidth - 0.5;
+        z.my = 0.5 - e.clientY / innerHeight;
+      }
     }
     if (!action || action.id !== e.pointerId) return;
     const a = action,
@@ -339,12 +347,15 @@ export function controls({
         }
       }
     }
-    if (a.axis === "x" && a.film) {
+    if (a.axis === "x" && z.page === 0 && !reduced) {
+      z.drag = true;
+      z.spin = reduced ? 0 : limit(a.spin - dx / innerWidth * 1.8,-.56,.56);
+    } else if (a.axis === "x" && a.film) {
       z.drag = true;
       const small = innerWidth / innerHeight < 0.91;
       const size =
         innerWidth *
-        (z.page === 1 ? (small ? 0.235 : 0.112) : small ? 0.745 : 0.324);
+        (z.page === 1 ? (small ? 0.235 : 0.112) : small ? 0.745 : 0.51);
       if (z.page === 1) {
         velocity = limit(
           (((a.prevX - e.clientX) / size) * 1000) / Math.max(9, now - a.last),
@@ -387,7 +398,7 @@ export function controls({
     if (a.axis === "x" && a.film) {
       if (z.page === 3) {
         if (performance.now() - a.last > 95) velocity = 0;
-        z.target = Math.round(z.pos + velocity * 0.145);
+        z.target = Math.round(z.pos + velocity * 0.12);
         if (reduced) z.pos = z.target;
       } else z.goal = z.about;
       velocity = 0;
@@ -400,10 +411,10 @@ export function controls({
         (dir < 0 && (a.shot <= 0.14 || rawGoal < -0.25)) ||
         (dir > 0 && (a.shot >= 0.86 || rawGoal > 1.25));
       if (atEdge) go(z.page + dir);
-    } else if (!a.axis && a.film) {
+    } else if (!a.axis && a.film && !a.portrait) {
       const x = e.clientX / innerWidth - 0.5,
         phone = innerWidth / innerHeight < 0.91;
-      if (z.page === 1 && staticView)
+      if (z.page === 1 && (!engine || !document.documentElement.classList.contains("dimensional")))
         seek(limit(Math.floor((e.clientX / innerWidth) * 9), 0, 8));
       else if (z.page === 1)
         seek(
@@ -415,9 +426,9 @@ export function controls({
             ),
           ),
         );
-      else if (Math.abs(x) < (phone ? 0.383 : 0.162)) open(z.index);
+      else if (Math.abs(x) < (phone ? 0.383 : 0.259)) open(z.index);
       else nudge(Math.sign(x));
-    } else if (a.axis === "x" && z.page === 4 && Math.abs(dx) > 36)
+    } else if (a.axis === "x" && (z.page === 4 || z.page === 5) && Math.abs(dx) > 36)
       nudge(Math.sign(dx));
     if (e.pointerType !== "mouse") {
       z.mx = 0;
@@ -476,6 +487,8 @@ export function controls({
     last = now;
     const old = z.page === 1 ? z.about * 8 : z.pos;
     if (!z.drag) {
+      z.spin *= Math.exp(-dt*6);
+      if(Math.abs(z.spin)<.0001) z.spin=0;
       z.about += (z.goal - z.about) * (1 - Math.exp(-dt * 19));
       if (Math.abs(z.about - z.goal) < 0.00035) z.about = z.goal;
       if (wheelTime && now - wheelTime > 170) {
@@ -501,10 +514,17 @@ export function controls({
       z.transition.p = sCurve(p);
       if (p >= 1) z.transition = null;
     }
-    update();
+    // Pure camera parallax can run without querying or rewriting the UI.
+    const changed = old !== value || Math.abs(z.speed) > 0.001 || z.drag;
+    if (shifting || z.opening || lastOpening !== z.opening || changed ||
+        lastPosition !== value || lastPage !== z.page) update();
+    lastPosition = value;
+    lastPage = z.page;
+    lastOpening = z.opening;
+    if (z.page === 0) z.drawFallback?.();
     if (!engine) return;
     const idle =
-      !z.drag &&
+      !z.drag && !z.spin &&
       !shifting &&
       !z.reflow &&
       z.about === z.goal &&
@@ -513,7 +533,9 @@ export function controls({
       Math.abs(z.speed) < 0.01 &&
       Math.abs(z.x - z.mx) + Math.abs(z.y - z.my) < 0.001;
     const interval =
-      idle && !(z.phase < 1) ? (z.page === 1 || z.page === 3 ? 150 : 39) : 0;
+      idle && (z.page === 1 || z.page === 2 || z.page === 3)
+        ? 100
+        : idle && !(z.phase < 1) ? 39 : 0;
     if (now - lastPaint < interval) return;
     lastPaint = now;
     try {

@@ -1,4 +1,6 @@
 import * as T from "three";
+import { createTurntable } from "./turntable";
+import studioPortrait from "../assets/photos/studio.webp";
 import { createStage } from "./stage";
 import { createFilm } from "./film";
 import { work } from "./data";
@@ -32,7 +34,7 @@ const dotWipe = `
 export function start(canvas, failed) {
   const r = new T.WebGLRenderer({
     canvas,
-    antialias: false,
+    antialias: true,
     alpha: false,
     powerPreference: "high-performance",
   });
@@ -55,7 +57,9 @@ export function start(canvas, failed) {
     loaded = 0,
     previousTheme = null,
     previous = -1,
-    printed = -1;
+    printed = -1,
+    printedPage = -1,
+    printedPool = null;
   // Lower the render budget only after a sustained run of late browser frames.
   // Hysteresis keeps quality from toggling on isolated slow frames or during drags.
   function quality(state, dt, t) {
@@ -115,9 +119,10 @@ export function start(canvas, failed) {
     }
     return maps.get(src);
   }
-  const initial = load("/shiyab/01.webp");
-  const stage = createStage(load),
-    film = createFilm(load);
+  const initial = load(studioPortrait);
+  const home=createTurntable(load);
+  let stage;
+  const film = createFilm(load);
   const screens = [0, 1].map(
     () => new T.WebGLRenderTarget(1, 1, { depthBuffer: true }),
   );
@@ -183,7 +188,8 @@ export function start(canvas, failed) {
       Math.sqrt([475000, 925000, 1820000][budget] / (w * h)),
     );
     previous = -1;
-    stage.budget(budget);
+    previousTheme = null;
+    stage?.budget(budget);
     film.budget(budget);
     r.setPixelRatio(dpr);
     r.setSize(w, h, false);
@@ -220,23 +226,30 @@ export function start(canvas, failed) {
       failed();
       return;
     }
-    quality(state, dt, t);
-    if (
-      idle &&
-      !first &&
-      state.page === 1 &&
-      previous === loaded &&
-      previousTheme === state.light &&
-      printed === state.about &&
-      Math.abs(state.goal - state.about) < 1e-6
-    )
-      return;
+    // An idle filmstrip, gallery or skills backdrop has no time-based changes.
+    // Never reuse a frame across a filter, texture, theme or viewport change.
+    const still = idle && !state.transition && [1, 2, 3].includes(state.page);
+    const position = state.page === 1 ? state.about : state.pos;
+    if (still && !first && previous === loaded && printedPage === state.page &&
+        previousTheme === state.light && printedPool === state.pool &&
+        printed === position) return;
+    if (!idle || state.page >= 4) quality(state, dt, t);
+    if (previousTheme === null) state.homeSettled=false;
     previousTheme = state.light;
-    previous = state.page === 1 && !state.transition ? loaded : -1;
-    printed = state.about;
+    previous = still ? loaded : -1;
+    printed = position;
+    printedPage = state.page;
+    printedPool = state.pool;
+    if (!state.transition && state.page===0 && idle && !first && state.phase===1 && state.homeSettled && !state.spin && state.lastHomeLight===state.light) return;
+    state.lastHomeLight=state.light;
+    state.homeSettled=state.page===0 && !state.transition && idle && state.phase===1;
     const move = state.transition;
     function drawScene(i, target, side) {
-      const mode = i === 1 || i === 3 ? film : stage;
+      if (i !== 0 && i !== 1 && i !== 3 && !stage) {
+        stage = createStage(load);
+        stage.budget(budget);
+      }
+      const mode = i === 0 ? home : i === 1 || i === 3 ? film : stage;
       const { scene, camera } = mode.render(i, state, dt, t, w, h, side);
       r.setRenderTarget(target);
       // Render targets store display values alongside the authored film.
@@ -281,14 +294,12 @@ export function start(canvas, failed) {
         if (dead || broken) return;
         r.compile(mixScene, ortho);
         r.compile(film.scene, film.camera);
-        work.forEach((x) => load(x.image));
-        for (let a = 2; a <= 16; a++)
-          load("/shiyab/" + String(a).padStart(2, "0") + ".webp");
-        for (const n of ["01", "61"]) {
-          const image = new Image();
-          const next = "/shiyab/turn" + n + ".webp";
-          image.src = window.previewAssets?.[next] || next;
-        }
+        // Warm only the first pose, without competing with the hero portrait.
+        if (navigator.connection?.saveData || state.page !== 0) return;
+        const image = new Image();
+        const next = "/shiyab/turn01.webp";
+        image.fetchPriority = "low";
+        image.src = window.previewAssets?.[next] || next;
       };
       if (window.requestIdleCallback)
         window.requestIdleCallback(warm, { timeout: 460 });
@@ -300,7 +311,7 @@ export function start(canvas, failed) {
     resize.disconnect();
     canvas.removeEventListener("webglcontextlost", lost);
     canvas.removeEventListener("webglcontextrestored", restore);
-    for (const obj of [film.scene, stage.scene, mixScene])
+    for (const obj of [home.scene, film.scene, stage?.scene, mixScene].filter(Boolean))
       obj.traverse((x) => {
         x.geometry?.dispose();
         if (x.isInstancedMesh) x.dispose();
@@ -311,8 +322,9 @@ export function start(canvas, failed) {
           });
       });
     print.dispose();
+    home.dispose();
     film.dispose();
-    stage.dispose();
+    stage?.dispose();
     screens.forEach((x) => x.dispose());
     maps.forEach((tex) => tex.dispose());
     r.dispose();

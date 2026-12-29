@@ -5,31 +5,11 @@
   --glass: color-mix(in srgb, var(--bg) 90%, transparent);
   --rule: 1px solid var(--line);
 }
-:root[data-scene="1"] {
-  --accent: #ffc47c;
-}
-:root[data-scene="2"],
-:root[data-scene="4"] {
-  --accent: #58f1d9;
-}
-:root[data-scene="4"][data-edition="0"],
-:root[data-scene="4"][data-edition="3"] {
-  --accent: #ffbb6b;
-}
-:root[data-scene="4"][data-edition="1"] {
-  --accent: #acd986;
-}
-:root[data-scene="4"][data-edition="2"] {
-  --accent: #97b8ff;
+:root[data-scene] {
+  --accent: #ff5f66;
 }
 :root[data-scene="5"] {
-  --accent: #ffd788;
-}
-:root[data-scene="5"][data-edition="1"] {
-  --accent: #ff9cb9;
-}
-:root[data-scene="5"][data-edition="2"] {
-  --accent: #c69aff;
+  --accent: #ffd088;
 }
 .mast nav {
   gap: clamp(14px, 2vw, 34px);
@@ -317,7 +297,7 @@ details summary::-webkit-details-marker {
 }
 .storyText {
   margin-top: 1.65dvh;
-  animation: letterIn 0.6s both;
+  animation: letterIn 0.26s both;
 }
 .storyInset,
 .fullStory img {
@@ -411,20 +391,20 @@ details summary::-webkit-details-marker {
 }
 #skills.toolkit {
   --skills-hot: var(--accent);
-  --skills-hover: #8ee7ff;
+  --skills-hover: #ff727d;
   background: radial-gradient(
     ellipse 70% 90% at 65% 52%,
-    #0759ab24,
-    #04152566 58%,
-    #03090f99
+    #74747925,
+    #12121477 58%,
+    #080809bd
   );
 }
 #skills .ringLine {
-  border-color: #299ff355;
+  border-color: #94949a55;
 }
 #skills .focusMark > svg,
 #skills .focusMark img {
-  filter: drop-shadow(0 0 32px #1598ff70);
+  filter: drop-shadow(0 0 32px #b8acbc50);
 }
 .filterLine,
 .switchRail,
@@ -478,7 +458,7 @@ details summary::-webkit-details-marker {
   width: 21.5vw;
   overflow: auto;
   scrollbar-width: thin;
-  animation: stageReveal 0.74s both cubic-bezier(0.22, 0.78, 0.22, 1);
+  animation: stageReveal 0.45s both cubic-bezier(0.22, 0.78, 0.22, 1);
 }
 .stageNotes {
   right: var(--edge);
@@ -1360,8 +1340,8 @@ details summary::-webkit-details-marker {
   --muted: #484954;
   color-scheme: light;
 }
-:root[data-theme="light"]:is([data-scene="2"], [data-scene="4"]) {
-  --accent: #005e69;
+:root[data-theme="light"][data-scene] {
+  --accent: #ab2140;
 }
 [data-theme="light"] .mast nav,
 [data-theme="light"] .chapters button {

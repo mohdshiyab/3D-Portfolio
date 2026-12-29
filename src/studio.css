@@ -1,0 +1,147 @@
+.exhibit:has(.medallion) .staticStage,.dimensional .medallion,.eventTabs{display:none}
+.medallion{
+ position:absolute;left:50%;top:51%;translate:-50% -50%;width:min(27vw,41dvh);
+ aspect-ratio:1;border-radius:50%;display:grid;place-items:center;pointer-events:none;
+ color:#eee;background:repeating-radial-gradient(#ffffff09 0 1px,transparent 1px 3px),conic-gradient(from 20deg,#151516,#525256,#111114,#303035,#111114,#636164,#151516);
+ box-shadow:0 1px 0 #fff9 inset,0 5px 0 #111,0 6px 0 var(--accent),0 18px 45px #0009,0 24px 68px #ef30242b
+}
+.medallion:before,.medallion:after{content:"";position:absolute;inset:6%;border-radius:50%;background:repeating-conic-gradient(#ffffff85 0 .35deg,transparent .35deg 3deg);mask:radial-gradient(closest-side,transparent 94%,black 95%)}
+.medallion:after{inset:16%;mask:none;background:linear-gradient(135deg,#333337,#0d0d0f);border:1px solid #ffffff36;box-shadow:0 7px 14px #0009}
+.medallion svg{width:29%;height:auto;z-index:1;translate:0 -10%;filter:drop-shadow(0 2px 3px #000)}
+.medallion span{position:absolute;top:68%;z-index:1;font:500 clamp(8px,.72vw,13px) "JetBrains Mono";letter-spacing:.12em}
+.exhibit .chronology{gap:0;border:none}
+.chronology button{position:relative;display:block;width:9vw;padding:0 0 12px;border-bottom:1px solid #8886}
+.chronology button:after{content:"";position:absolute;bottom:-3px;left:50%;width:5px;height:5px;border-radius:50%;background:currentColor}
+.chronology small{display:block;font:500 clamp(9px,.77vw,14px) "JetBrains Mono";margin-top:4px}
+.chronology button[aria-pressed=true]:after{background:var(--accent);box-shadow:0 0 12px var(--accent);scale:1.6}
+.stageText:not(.closing) .stageLead .kicker,.stageText .stageNotes>.kicker{display:flex;align-items:center;gap:12px;color:var(--accent);letter-spacing:.08em}
+.stageText:not(.closing) .kicker:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,currentColor,transparent);opacity:.5}
+.stackList{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.stackList span{font:500 clamp(11px,.78vw,15px) "JetBrains Mono";border:1px solid #8885;padding:6px 8px;border-radius:4px}
+.exhibit .stageNotes .honorBrief button,.stageNotes p:has(>b){padding:14px 10px;border-bottom:1px solid #8884;border-left:2px solid transparent;transition:background .3s,border-color .3s}
+.exhibit .stageNotes .honorBrief button:is(:hover,[aria-pressed=true]),.stageNotes p[data-focus=true]{border-left-color:var(--accent);background:linear-gradient(95deg,#ee43351f,transparent)}
+.exhibit .stageNotes .honorBrief strong{font-size:clamp(14px,1.12vw,21px);letter-spacing:-.025em}
+.exhibit .stageNotes .honorBrief button[aria-pressed=true] strong{color:var(--accent)}
+.exhibit .awardTracks .prize{padding:12px 0;border-top:1px solid #8884}
+.exhibit .prize strong{color:var(--fg)}
+.exhibit #skills.toolkit{--skills-hover:var(--accent);--skills-hot:var(--accent)}
+#skills .ringLine{border-color:#95959857}
+.exhibit #skills .focusMark{filter:drop-shadow(0 9px 19px #ed302425)}
+.exhibit .closing .socials a{border-bottom:1px solid #8885;padding:10px 0}
+@keyframes stamp{from{opacity:0;rotate:-24deg;scale:.83}}
+@keyframes spinMarks{to{rotate:360deg}}
+@keyframes enterLine{from{opacity:0;translate:0 8px}}
+[data-motion=on] .medallion{animation:stamp .6s cubic-bezier(.2,.8,.2,1)}
+[data-motion=on] .medallion:before{animation:spinMarks 60s linear infinite}
+[data-motion=on] :is(.stageNotes>p,.honorBrief button,.stackList span,.closing .socials a,.skillKeys button){animation:enterLine .42s backwards}
+[data-motion=on] :is(.stageNotes,.honorBrief,.stackList,.socials,.skillKeys)>:nth-child(2){animation-delay:.08s}
+[data-motion=on] :is(.stageNotes,.honorBrief,.stackList,.socials,.skillKeys)>:nth-child(3){animation-delay:.16s}
+[data-motion=on] :is(.stageNotes,.honorBrief,.stackList,.socials,.skillKeys)>:nth-child(n+4){animation-delay:.24s}
+@media(max-aspect-ratio:91/100){
+ .medallion{top:30%;width:min(52vw,24dvh)}
+ .chronology button{width:17.5vw}
+ .chronology small{display:none}
+ .eventTabs{display:flex;position:absolute;top:43%;width:100%;justify-content:center;gap:4vw;pointer-events:auto;z-index:4}
+ .eventTabs button{padding:6px 0;font-size:clamp(11px,3vw,16px)}
+ .eventTabs [aria-pressed=true]{color:var(--accent);border-bottom:1px solid}
+ .stageText.awardsPage{top:50%}
+ .stageNotes .honorBrief{display:none}
+ .awardsPage .stageNotes>.kicker{display:none}
+}
+
+/* Shared studio lighting and high-contrast labels. */
+html[data-theme=dark]:not(.dimensional):is([data-scene="4"],[data-scene="5"]) .exhibit {
+  background:
+    radial-gradient(ellipse 23% 13% at 50% 67%,color-mix(in srgb,var(--accent) 9%,transparent),transparent),
+    radial-gradient(ellipse 34% 86% at 50% 10%,#222225 0%,transparent 83%);
+}
+html[data-theme=dark] .medallion {
+  box-shadow:inset 0 1px #ffffff99,0 4px #111,0 5px var(--accent),0 18px 40px #000c,0 24px 55px color-mix(in srgb,var(--accent) 16%,transparent)
+}
+html[data-theme=dark] #skills.toolkit .satellite span{
+  background:linear-gradient(145deg,#353538,#111113 56%,#202023);
+  box-shadow:0 3px 0 #111113,0 5px 14px #0008,inset 0 1px #ffffff27;
+}
+html[data-theme=dark] #skills.toolkit .satellite[data-active=true] span{
+  box-shadow:0 2px 0 var(--accent),0 6px 20px #ec203c38,inset 0 1px #ffffff25;
+}
+#skills.toolkit .orbitField .ringLine.inner{border-color:var(--skills-rule)}
+#skills.toolkit .ringLine.inner:before,#skills.toolkit .ringLine.inner:after{background:var(--accent)}
+#skills.toolkit .pauseRing{background:var(--bg)}
+#skills.toolkit .skillKeys button:focus-visible, .exhibit button:focus-visible,.chapterTrack button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html[data-theme=light] #skills.toolkit .satellite b{text-shadow:none}
+html[data-theme=light] #skills.toolkit{background:radial-gradient(ellipse at 65% 52%,#ffffff85,transparent 65%)}
+html[data-theme=light] #skills.toolkit .skillKeys{--skills-ink:var(--fg)}
+.exhibit .stageLead h1{text-wrap:balance}
+.exhibit .stageText p{line-height:1.55}
+.exhibit .stageNotes p:has(>b){margin:0;border-top:0;gap:10px}
+.exhibit .stageNotes .honorBrief button{border-top:none}
+.exhibit .stageNotes .honorBrief .kicker{line-height:1.3}
+.exhibit .stageNotes .honorBrief button span{font-size:inherit}
+.exhibit .stageNotes .kicker,.exhibit .stageLead .kicker{
+  font-size:clamp(11px,.85vw,15px);letter-spacing:.045em
+}
+.exhibit .awardsPage .stageLead h2{font-family:inherit;font-style:normal;font-weight:640;letter-spacing:-.04em}
+.exhibit .stageLead>.under,.exhibit .skillJump{gap:6px}
+html:not(.dimensional)[data-scene="6"] .staticStage img{mask-image:radial-gradient(ellipse 59% 61% at 50% 45%,black 53%,transparent 99%)}
+html:not(.dimensional)[data-scene="6"][data-theme="dark"] .staticStage img{mix-blend-mode:lighten}
+[data-theme=light] .exhibit:has(.closing) .staticStage img{mask-image:radial-gradient(ellipse 52% 54%,black 65%,transparent)}
+@media(min-aspect-ratio:91/100) {
+ .exhibit .stageText p,.exhibit .stageText .honorBrief button,.stageText .awardTracks,.stageText details{font-size:clamp(14px,1.06vw,19px)}
+ .exhibit .stageLead h1{font-size:clamp(23px,2.42vw,54px)}
+ .exhibit .stageLead h2{font-size:clamp(16px,1.35vw,28px)}
+ .chronology small{font-size:clamp(11px,.82vw,14px)}
+ .stageText:not(.closing) .stageLead,.stageText .stageNotes{padding-right:5px;width:22.6vw}
+ .exhibit .chronology button{min-width:84px}
+ .chapterTrack button,.chapterTrack button small{letter-spacing:-.015em}
+}
+@media(min-aspect-ratio:91/100) and (max-width:930px) {
+ .chapterTrack button small{display:none}
+ .chapterTrack button{font-size:12px}
+ .exhibit .chronology button{min-width:74px}
+ .exhibit .stageText .kicker{letter-spacing:0;font-size:10px}
+}
+@media(max-aspect-ratio:91/100){
+ .exhibit .stageText p,.exhibit .stageText .awardTracks,.stageText .stageLead details{font-size:clamp(14px,3.8vw,18px)}
+ .exhibit .stageText .kicker{font-size:12px}
+ .exhibit .stageText:not(.closing) .stageLead h1{font-size:clamp(22px,5.8vw,32px)}
+ .exhibit .eventTabs{gap:0;justify-content:space-evenly;top:42.7%}
+ .exhibit .eventTabs button{min-height:38px;font-size:clamp(12px,3.45vw,16px)}
+ .exhibit .switchRail button{min-height:38px;font-size:clamp(12px,3.1vw,16px)}
+ .exhibit .chronology button{min-width:0;letter-spacing:-.04em}
+ .exhibit .hotpoints{top:46%;gap:4vw}
+ .exhibit .hotpoints button{min-height:36px;padding:0 3px}
+ .exhibit .stageLead .stackList{margin:8px 0}
+ .exhibit .skillJump{min-height:36px}
+ .exhibit .stripFlat img{height:65%}
+ .exhibit .stripFlat img.chosen{height:80%}
+ .exhibit .storyMenu button{white-space:nowrap}
+ .exhibit .storyMenu button span{display:none}
+ :root[data-scene="1"] .exhibit .storyMenu button{font-size:clamp(11px,3.3vw,15px)}
+ .exhibit .storyMenu{gap:0;justify-content:space-between}
+ .exhibit .storyMenu button:last-child{margin:0}
+ .exhibit .storyText p{font-size:clamp(13px,3.65vw,17px)}
+ .exhibit .biography .billFocus p{font-size:clamp(11px,3.25vw,15px)}
+ .exhibit .prizeRail{gap:16px}
+ .exhibit .galleryKeys{bottom:calc(var(--foot) + 1dvh)}
+ html[data-theme=dark] #skills.toolkit .skillKeys button[aria-pressed=true]{color:#09090a}
+ #skills.toolkit .skillKeys button{min-height:36px}
+ #skills.toolkit .pauseRing{height:38px;width:38px}
+}
+@media(max-aspect-ratio:91/100) and (max-height:700px) {
+ .exhibit .eventTabs{top:41.5%}
+ .exhibit .hotpoints{top:45%}
+ .exhibit .medallion{top:29%;width:min(44vw,21dvh)}
+ .exhibit .chronology button{padding-bottom:4px}
+ .exhibit .switchRail button{font-size:11px}
+ .exhibit .biography .billFocus h2{font-size:16px}
+ .exhibit .biography .billFocus p{display:none}
+}
+.studioName{font:500 clamp(11px,.85vw,15px)/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.6dvh;color:var(--muted)}
+@media(max-aspect-ratio:91/100) {
+ .studioName{margin-bottom:1dvh;font-size:clamp(11px,3vw,14px)}
+ .studioActions{margin-top:1.8dvh}
+}
+@media(max-height:680px) {
+ .studioName{display:none}
+}

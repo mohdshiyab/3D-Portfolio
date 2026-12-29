@@ -3,6 +3,7 @@
 // Resilient: Instant offline knowledge-base fallback if serverless function or network is unreachable.
 
 import { getAnswer } from "../data/chatbotKnowledge.js";
+export { getAnswer };
 import { PERSONAL_INFO, FEATURED_PROJECT } from "../data/portfolioData.js";
 
 const GREETING_WORDS = new Set([

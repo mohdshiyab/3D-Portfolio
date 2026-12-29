@@ -18,7 +18,7 @@ export const work = [
 export const chapters = [
   ["home", "Home"],
   ["about", "About"],
-  ["skills", "Engineering"],
+  ["skills", "Skills"],
   ["projects", "Work"],
   ["experience", "Experience"],
   ["hackathons", "Awards"],
