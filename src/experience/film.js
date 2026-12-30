@@ -11,10 +11,7 @@ void main(){
  float ar=strip>.5?mix(.81*aspect,2.1*aspect,phone):mix(1.29*aspect,2.86*aspect,phone);
  vec2 crop=vec2(min(1.,ar/ratio),min(1.,ratio/ar));
  cropped=(uv-.5)*crop+.5;
- // The healthcare artwork contains embedded typography. Fit the entire
- // print to the frame instead of cutting letters off on wider screens.
  if(coverArt>.5&&strip<.5)cropped=(uv-.5)/crop+.5;
- else if(ratio>1.45&&strip<.5)cropped.x-=.5*(1.-crop.x);
  focusWeight=1.-smoothstep(.08,1.,abs(delta));
  if(strip>.5){
    float gap=mix(.217,.458,phone);
@@ -155,7 +152,7 @@ export function createFilm(load) {
         ink: about ? tex : editions.draw(id),
         pic: tex,
         ratio: tex.image.width / tex.image.height || work[id].aspect,
-        coverArt: Number(id === 0),
+        coverArt: 0,
       };
       for (const key in values) mesh.material.uniforms[key].value = values[key];
     }

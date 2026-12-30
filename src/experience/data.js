@@ -14,7 +14,7 @@ export const work = [
     category: "Healthcare · AI",
   },
   ...PROJECTS_LIST,
-].map((item, i) => ({ ...item, aspect: [0, 4, 6].includes(i) ? 1.5 : 1 }));
+].map((item, i) => ({ ...item, aspect: 1672 / 941 }));
 export const chapters = [
   ["home", "Home"],
   ["about", "About"],
