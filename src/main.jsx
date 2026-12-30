@@ -13,3 +13,4 @@ import "./exhibition.css";
 import "./v5.css";
 import "./turntable.css";
 import "./studio.css";
+import "./spectrum.css";

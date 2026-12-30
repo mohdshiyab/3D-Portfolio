@@ -16,23 +16,7 @@ import {
 import { jump, journey, fmt } from "../experience/data";
 import { z } from "../experience/control";
 import { Reach, Quote, Socials } from "./Chapters";
-import StudioFallback from "./StudioFallback";
-export function Introduction({reduced}) {
-  return (
-    <>
-      <StudioFallback reduced={reduced}/>
-      <div className="turnSurface" title="Drag the stage to rotate" aria-hidden="true" />
-      <section className="studioRole">
-        <div className="studioName" aria-hidden="true"><span className="ruleRed" aria-hidden="true"/>{me.name}</div>
-        <h1><span className="sr-only">Mohammad Shiyabuddeen, </span>Full-stack<br/> developer</h1>
-        <div className="studioActions">
-          <button onClick={()=>jump("projects")}>View work <ArrowUpRight /></button>
-          <a href={me.resumeUrl} download>Résumé <ArrowDown /></a>
-        </div>
-      </section>
-    </>
-  );
-}
+export { default as Introduction } from "./Introduction";
 export function Biography({ i }) {
   const n = Math.min(2, Math.floor(i / 3)),
     [expanded, read] = useState(false);

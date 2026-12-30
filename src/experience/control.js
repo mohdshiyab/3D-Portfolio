@@ -4,6 +4,7 @@ export const limit = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const wrap = (v) => ((v % work.length) + work.length) % work.length;
 export const z = {
   page: 0,
+  studio: false,
   pool: work.map((_, j) => j),
   award: 0,
   reflow: 0,
@@ -119,7 +120,7 @@ export function controls({
     if (next === 3) {
       z.target = z.pos = Math.round(z.pos);
     }
-    if (!instant && engine && !reduced) {
+    if (!instant && engine && !reduced && prev !== 0 && next !== 0) {
       z.transition = { from: prev, to: next, dir: next > prev ? 1 : -1, p: 0 };
       age = 0;
     } else z.transition = null;
@@ -522,7 +523,7 @@ export function controls({
     lastPage = z.page;
     lastOpening = z.opening;
     if (z.page === 0) z.drawFallback?.();
-    if (!engine) return;
+    if (!engine || (z.page === 0 && !z.studio)) return;
     const idle =
       !z.drag && !z.spin &&
       !shifting &&

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { z } from "../experience/control";
-import portrait from "../assets/photos/studio.webp";
+import portrait from "../assets/photos/shiyab-color.webp";
 
 const layers = import.meta.glob("../assets/platter/*.webp", {
   eager: true,
@@ -63,7 +63,7 @@ export default function StudioFallback({ reduced }) {
     return () => {
       live = false;
       frames.clear();
-      z.drawFallback = null;
+      if (z.drawFallback === draw) z.drawFallback = null;
     };
   }, [reduced]);
 

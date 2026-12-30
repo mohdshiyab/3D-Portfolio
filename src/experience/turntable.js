@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
-import studioPortrait from '../assets/photos/studio.webp';
+import studioPortrait from '../assets/photos/shiyab-color.webp';
 
 // Original display alphabet. A shared path produces both the solid letters
 // and the blurred reflection on the rotating platter.

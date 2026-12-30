@@ -1,0 +1,871 @@
+/* The introductory scene uses the same chapter rail as the exhibition. */
+.headerName,
+.workStatus {
+  display: none;
+}
+html[data-scene="0"] {
+  --rim: #ff642a;
+  --flare: #ff7039;
+  --hero-ink: #f8faff;
+  --hero-copy: #c7cfdf;
+  --hero-muted: #b3bdd0;
+  --hero-line: #cedbff42;
+}
+html[data-scene="0"][data-theme="light"] {
+  --hero-ink: #10162b;
+  --hero-copy: #29344c;
+  --hero-muted: #374966;
+  --hero-line: #1826513b;
+  --flare: #cb3c02;
+  --rim: #e44800;
+}
+[data-intro="spectrum"] .studioNav {
+  inset: max(2.9dvh, env(safe-area-inset-top)) 5.6vw auto;
+  color: var(--hero-ink);
+}
+[data-intro="spectrum"] .studioNav .brand {
+  width: clamp(40px, 3.6vw, 65px);
+  height: auto;
+}
+[data-intro="spectrum"] .studioNav .brand circle {
+  fill: var(--flare);
+}
+[data-intro="spectrum"] .studioNav .signature {
+  gap: 1.05rem;
+}
+[data-intro="spectrum"] .headerName {
+  display: inline-block;
+  font-size: clamp(0.95rem, 1.14vw, 1.35rem);
+  letter-spacing: -0.033em;
+  font-weight: 710;
+}
+[data-intro="spectrum"] .studioNav nav {
+  font-size: clamp(1rem, 1.18vw, 1.4rem);
+  gap: clamp(1.6rem, 3.1vw, 3.9rem);
+}
+[data-intro="spectrum"] .studioNav button:hover {
+  color: var(--flare);
+}
+[data-intro="spectrum"] .studioNav button svg:not(.brand) {
+  display: none;
+}
+[data-intro="spectrum"] .studioNav .indexMenu {
+  gap: 7px;
+}
+[data-intro="spectrum"] .indexMenu span {
+  height: 2px;
+  width: 26px;
+}
+[data-intro="spectrum"] .workStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(0.88rem, 1vw, 1.15rem);
+  font-weight: 580;
+  color: var(--hero-copy);
+  padding-right: 3vw;
+  border-right: 1px solid var(--hero-line);
+}
+.workStatus i {
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  background: #30e8a4;
+  box-shadow: 0 0 12px #24ff9ba1;
+}
+[data-intro="spectrum"] .chapterTrack {
+  color: var(--hero-muted);
+}
+[data-intro="spectrum"] .chapterTrack .track {
+  opacity: 0.48;
+}
+[data-intro="spectrum"] .chapterTrack button[aria-current] {
+  color: var(--flare);
+}
+[data-intro="spectrum"] .chapterTrack::after {
+  box-shadow: 0 0 14px #ff531e91;
+}
+[data-intro="spectrum"] .orb[aria-expanded="false"] {
+  border: 1px solid #ff955b;
+  color: white;
+  background: radial-gradient(at 30% 15%, #ff9b37, #ff510c 65%, #e43912);
+  box-shadow: 0 0 30px #fa4a002b;
+}
+.spectrumHome {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--hero-ink);
+  background:
+    radial-gradient(
+      ellipse 57% 80% at 72% 46%,
+      #102245 0%,
+      #060d1d 51%,
+      transparent 86%
+    ),
+    radial-gradient(ellipse 40% 68% at 0% 46%, #08152d, transparent 80%),
+    #030610;
+}
+.spectrumHome:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    #030610 1%,
+    transparent 18%,
+    transparent 84%,
+    #030610 99%
+  );
+  z-index: 2;
+}
+.spectrumArt {
+  width: min(62vw, 109dvh);
+  aspect-ratio: 3/2;
+  position: absolute;
+  left: 73%;
+  top: 48.1%;
+  translate: -50% -50%;
+  isolation: isolate;
+  cursor: grab;
+  --px: 0;
+  --py: 0;
+  --twist: 0;
+  user-select: none;
+  touch-action: none;
+}
+.spectrumArt:active {
+  cursor: grabbing;
+}
+.spectrumArt img,
+.spectrumArt canvas,
+.lightField {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  max-width: none;
+  user-select: none;
+}
+.lightField {
+  inset: -18%;
+  background:
+    radial-gradient(ellipse 33% 49% at 39% 49%, #004ed2a6, transparent),
+    radial-gradient(ellipse 31% 42% at 68% 40%, #e5401769, transparent);
+}
+.glassFront,
+.glassBack {
+  width: 100%;
+  height: auto;
+  inset: 0;
+  mix-blend-mode: screen;
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      #000 18%,
+      #000 87%,
+      transparent 100%
+    ),
+    linear-gradient(0deg, transparent 0%, #000 11%, #000 83%, transparent 100%);
+  mask-composite: intersect;
+}
+.glassBack {
+  transform: translate3d(calc(var(--px) * -3%), calc(var(--py) * 3%), 0)
+    rotate(calc(var(--twist) * -10deg));
+}
+.spectrumArt .litPortrait {
+  width: 69%;
+  height: auto;
+  left: 15.5%;
+  bottom: -1%;
+  mask-image: linear-gradient(to bottom, black 70%, #000d 79%, transparent 98%);
+  transform: translate3d(
+    calc(var(--px) * 1.7% + var(--twist) * 3%),
+    calc(var(--py) * -1.4%),
+    0
+  );
+}
+.glassFront {
+  mask-image:
+    linear-gradient(157deg, transparent 59%, #000 69%),
+    linear-gradient(
+      90deg,
+      transparent 14%,
+      #000 40%,
+      #000 62%,
+      transparent 87%
+    ),
+    linear-gradient(0deg, transparent, #000 14%);
+  mask-composite: intersect;
+  transform: translate3d(
+      calc(var(--px) * 4% + var(--twist) * 3%),
+      calc(var(--py) * -3%),
+      0
+    )
+    rotate(calc(var(--twist) * 12deg));
+}
+.cutGlass {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.spectrumArt .lightField,
+.spectrumArt .glassFront,
+.spectrumArt .glassBack {
+  transition: filter 0.85s cubic-bezier(0.22, 0.7, 0.22, 1);
+}
+.spectrumArt[data-focus="1"] :is(.glassFront, .glassBack, .lightField) {
+  filter: hue-rotate(-24deg);
+}
+.spectrumArt[data-focus="2"] :is(.glassFront, .glassBack, .lightField) {
+  filter: hue-rotate(-48deg);
+}
+.spectrumArt[data-focus="3"] :is(.glassFront, .glassBack, .lightField) {
+  filter: hue-rotate(49deg);
+}
+.spectrumBio {
+  position: absolute;
+  left: 7.8%;
+  width: 40%;
+  top: 47.8%;
+  translate: 0 -50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.handHello {
+  width: clamp(128px, min(13.4vw, 23dvh), 300px);
+  overflow: visible;
+  color: var(--flare);
+  rotate: -7deg;
+  margin-left: -0.25em;
+}
+.spectrumBio h1 {
+  font-size: clamp(72px, min(10.32vw, 18.45dvh), 260px);
+  letter-spacing: -0.065em;
+  margin: 0 0 0 -0.045em;
+  line-height: 1.05;
+  font-weight: 810;
+  color: var(--hero-ink);
+}
+.spectrumBio h1 span {
+  color: var(--flare);
+  margin-left: 0.012em;
+}
+.fieldTabs {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.87vw, 46px);
+  margin-top: clamp(20px, 3.7dvh, 60px);
+  border-bottom: 1px solid var(--hero-line);
+}
+.fieldTabs button {
+  min-height: 42px;
+  font-size: clamp(15px, min(1.31vw, 2.6dvh), 26px);
+  color: var(--hero-copy);
+  position: relative;
+  font-weight: 640;
+  letter-spacing: -0.028em;
+  padding: 0 0 0.55em;
+  white-space: nowrap;
+}
+.fieldTabs button:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  transform: scaleX(0);
+  background: var(--focus-color);
+  transition: transform 0.32s;
+}
+.fieldTabs button:is(:hover, [aria-selected="true"]) {
+  color: var(--hero-ink);
+}
+.fieldTabs button[aria-selected="true"]:after {
+  transform: scaleX(1);
+}
+.spectrumBio [role="tabpanel"] {
+  margin-top: clamp(14px, 2.1dvh, 30px);
+  font-size: clamp(16px, min(1.32vw, 2.52dvh), 27px);
+  color: var(--hero-copy);
+  line-height: 1.52;
+  min-height: 3.04em;
+  max-width: min(35vw, 25em);
+  text-wrap: pretty;
+}
+.spectrumBio p {
+  margin: 0;
+  letter-spacing: -0.015em;
+  font: inherit;
+}
+.heroLinks,
+.heroSocial,
+.heroLinks a,
+.heroLinks button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.heroLinks {
+  gap: clamp(12px, 1.1vw, 27px);
+  margin-top: clamp(21px, 4.1dvh, 66px);
+  font-size: clamp(16px, min(1.12vw, 2.25dvh), 23px);
+  white-space: nowrap;
+  font-weight: 710;
+}
+.heroLinks .seeWork,
+.heroLinks .getResume {
+  min-height: clamp(48px, 6.35dvh, 79px);
+  border-radius: 12px;
+  padding: 0 1.66em;
+  gap: 0.53em;
+  letter-spacing: -0.018em;
+}
+.heroLinks .seeWork {
+  background: linear-gradient(105deg, #ff8b44, #ff5928);
+  color: #180c08;
+  box-shadow: 0 7px 30px #ff530729;
+}
+.heroLinks .getResume {
+  border: 1px solid var(--hero-line);
+  color: var(--hero-ink);
+}
+.heroLinks .getResume:hover {
+  border-color: var(--flare);
+  color: var(--flare);
+}
+.heroSocial {
+  gap: 4px;
+  padding-left: clamp(6px, 0.6vw, 18px);
+}
+.heroSocial a {
+  color: var(--hero-copy);
+  width: clamp(38px, 3vw, 57px);
+  height: 44px;
+}
+.heroSocial svg {
+  width: 1.36em;
+  height: 1.36em;
+  stroke-width: 1.8;
+}
+.heroLinks .heroSocial a:hover {
+  color: var(--flare);
+}
+.heroLinks :is(a, button):hover {
+  transform: translateY(-3px);
+}
+.sceneSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: absolute;
+  bottom: max(13.9dvh, 90px);
+  left: 73%;
+  translate: -50% 0;
+  z-index: 5;
+  color: var(--hero-ink);
+  font-weight: 620;
+  font-size: clamp(0.88rem, 1vw, 1.25rem);
+  height: 42px;
+  padding: 0 15px;
+  border-radius: 24px;
+  border: 1px solid var(--hero-line);
+  backdrop-filter: blur(14px);
+  background: #07102580;
+}
+.sceneSwitch svg {
+  height: 1.32em;
+  width: 1.32em;
+  color: var(--flare);
+}
+.sceneSwitch:hover {
+  border-color: var(--flare);
+}
+[data-intro="studio"] .sceneSwitch {
+  left: auto;
+  right: 4.6%;
+  translate: 0 0;
+}
+[data-theme="light"] .spectrumHome {
+  background:
+    radial-gradient(
+      ellipse 70% 90% at 77% 46%,
+      #8ca6ed 4%,
+      #d0e6ff 54%,
+      transparent 76%
+    ),
+    #f5f8ff;
+}
+[data-theme="light"] .spectrumHome:after {
+  background: linear-gradient(
+    0deg,
+    #f5f8ff,
+    transparent 20%,
+    transparent 89%,
+    #f5f8ff
+  );
+}
+[data-theme="light"] .glassBack {
+  mix-blend-mode: normal;
+  mask-image: radial-gradient(
+    ellipse 51% 50% at center,
+    black 22%,
+    transparent 100%
+  );
+}
+[data-theme="light"] .glassFront {
+  mix-blend-mode: screen;
+}
+[data-theme="light"] .fieldTabs button:after {
+  background: color-mix(in srgb, var(--focus-color), #0f1851 50%);
+}
+[data-theme="light"] .sceneSwitch {
+  background: #ffffffcb;
+}
+@keyframes penStroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes typeRise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+@keyframes lightUp {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes glowTurn {
+  0%,
+  100% {
+    rotate: -2deg;
+    scale: 1;
+  }
+  50% {
+    rotate: 2deg;
+    scale: 1.04;
+  }
+}
+@keyframes dotBeat {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 #24ff9b45;
+  }
+  60% {
+    box-shadow: 0 0 0 6px #24ff9b00;
+  }
+}
+[data-motion="on"] .handHello path {
+  stroke-dasharray: 1;
+  animation: penStroke 0.82s ease-out both;
+}
+[data-motion="on"] .handHello path + path {
+  animation-delay: 0.49s;
+  animation-duration: 0.58s;
+}
+[data-motion="on"] .spectrumBio h1,
+[data-motion="on"] .spectrumBio .fieldTabs,
+[data-motion="on"] .spectrumBio .heroLinks {
+  animation: typeRise 0.68s cubic-bezier(0.23, 0.8, 0.25, 1) both;
+}
+[data-motion="on"] .spectrumBio .fieldTabs {
+  animation-delay: 0.1s;
+}
+[data-motion="on"] .spectrumBio .heroLinks {
+  animation-delay: 0.2s;
+}
+[data-motion="on"] .spectrumBio p {
+  animation: typeRise 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-motion="on"] .spectrumArt {
+  animation: lightUp 0.85s cubic-bezier(0.2, 0.72, 0.23, 1) both;
+}
+[data-motion="on"] .glassBack,
+[data-motion="on"] .glassFront {
+  animation: glowTurn 11s ease-in-out infinite;
+}
+[data-motion="on"] .glassFront {
+  animation-delay: -5.5s;
+}
+[data-motion="on"] .workStatus i {
+  animation: dotBeat 3s infinite;
+}
+[data-motion="off"] .spectrumArt {
+  cursor: auto;
+}
+[data-motion="off"] :is(.spectrumArt *, .spectrumBio *, .spectrumBio *:after) {
+  transition: none !important;
+}
+@media (min-aspect-ratio: 91/100) and (max-width: 1120px) {
+  .spectrumBio {
+    left: 5.8%;
+    width: 46%;
+  }
+  .spectrumArt {
+    left: 75%;
+    width: min(61vw, 106dvh);
+  }
+  .spectrumBio [role="tabpanel"] {
+    max-width: 39vw;
+  }
+  .fieldTabs {
+    gap: 1.6vw;
+  }
+  .heroLinks {
+    gap: 11px;
+  }
+  .heroLinks .seeWork,
+  .heroLinks .getResume {
+    padding: 0 1.22em;
+  }
+  .heroSocial {
+    gap: 0;
+    padding-left: 0;
+  }
+  [data-intro="spectrum"] .studioNav nav {
+    gap: 2.65vw;
+  }
+}
+@media (max-width: 890px) {
+  [data-intro="spectrum"] .workStatus {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 91/100) and (max-width: 860px) {
+  .fieldTabs button {
+    font-size: 14px;
+  }
+  .heroLinks {
+    font-size: 15px;
+  }
+  .heroLinks .seeWork,
+  .heroLinks .getResume {
+    padding: 0 1em;
+  }
+  .spectrumBio {
+    left: 4.8%;
+  }
+  .spectrumBio [role="tabpanel"] {
+    max-width: 43vw;
+  }
+}
+@media (min-aspect-ratio: 91/100) and (max-height: 640px) {
+  [data-intro="spectrum"] .studioNav {
+    top: 1.1dvh;
+  }
+  .handHello {
+    width: min(12vw, 20dvh);
+  }
+  .spectrumBio {
+    top: 47.6%;
+  }
+  .spectrumBio h1 {
+    font-size: min(10.7vw, 17dvh);
+  }
+  .fieldTabs {
+    margin-top: 3dvh;
+  }
+  .fieldTabs button {
+    min-height: 34px;
+    font-size: clamp(14px, 1.58vw, 16px);
+  }
+  .spectrumBio [role="tabpanel"] {
+    margin-top: 1.65dvh;
+    line-height: 1.4;
+    min-height: 2.8em;
+  }
+  .heroLinks {
+    margin-top: 3dvh;
+  }
+  .heroLinks .seeWork,
+  .heroLinks .getResume {
+    min-height: 42px;
+  }
+  .sceneSwitch {
+    bottom: max(13dvh, 54px);
+    height: 36px;
+  }
+}
+@media (min-aspect-ratio: 91/100) and (max-height: 490px) {
+  .handHello {
+    display: none;
+  }
+  .spectrumArt {
+    width: min(60vw, 99dvh);
+    top: 49%;
+  }
+  .spectrumBio {
+    top: 48.5%;
+    width: 48%;
+  }
+  .spectrumBio h1 {
+    font-size: min(10vw, 16.7dvh);
+  }
+  .fieldTabs {
+    margin-top: 2.4dvh;
+  }
+  .fieldTabs button {
+    min-height: 30px;
+    padding-bottom: 5px;
+  }
+  .spectrumBio [role="tabpanel"] {
+    font-size: 15px;
+    max-width: 44vw;
+    line-height: 1.36;
+  }
+  .heroLinks {
+    margin-top: 1.8dvh;
+  }
+  .heroLinks .seeWork,
+  .heroLinks .getResume {
+    min-height: 37px;
+    border-radius: 9px;
+  }
+  [data-intro="spectrum"] .studioNav .brand {
+    width: 33px;
+  }
+  [data-intro="spectrum"] .headerName {
+    font-size: 14px;
+  }
+  [data-intro="spectrum"] .studioNav nav {
+    font-size: 14px;
+  }
+}
+@media (min-aspect-ratio: 91/100) and (max-width: 730px) {
+  .heroSocial,
+  [data-intro="spectrum"] .headerName {
+    display: none;
+  }
+  .spectrumBio {
+    width: 54%;
+  }
+  .fieldTabs {
+    gap: 1.4vw;
+  }
+  .fieldTabs button {
+    font-size: clamp(12px, 1.97vw, 14px);
+  }
+  .spectrumArt {
+    left: 77%;
+    width: min(55vw, 96dvh);
+  }
+  .sceneSwitch {
+    left: 77%;
+  }
+}
+@media (max-aspect-ratio: 91/100) {
+  [data-intro="spectrum"] .studioNav {
+    inset: max(1.25dvh, env(safe-area-inset-top)) 5.1vw auto;
+  }
+  [data-intro="spectrum"] .studioNav nav {
+    font-size: clamp(0.88rem, 3.65vw, 1.1rem);
+    gap: 4.5vw;
+  }
+  [data-intro="spectrum"] .studioNav .brand {
+    width: clamp(34px, 8.9vw, 52px);
+  }
+  [data-intro="spectrum"] .studioNav .indexMenu {
+    width: 26px;
+    gap: 6px;
+  }
+  [data-intro="spectrum"] .indexMenu span {
+    width: 22px;
+  }
+  [data-intro="spectrum"] .headerName,
+  [data-intro="spectrum"] .workStatus {
+    display: none;
+  }
+  .spectrumHome {
+    background:
+      radial-gradient(
+        ellipse 82% 45% at 53% 23%,
+        #142d5d 0%,
+        #070e1f 56%,
+        transparent 90%
+      ),
+      #030610;
+  }
+  .spectrumHome:after {
+    background: linear-gradient(
+      0deg,
+      #030610,
+      transparent 16%,
+      transparent 88%,
+      #030610 99%
+    );
+  }
+  .spectrumArt {
+    width: min(124vw, 56dvh);
+    left: 50%;
+    top: 27.8%;
+  }
+  .spectrumArt .litPortrait {
+    width: 69%;
+    left: 15.5%;
+  }
+  .sceneSwitch {
+    top: calc(27.8% + min(27vw, 12.4dvh));
+    left: auto;
+    right: 4.5vw;
+    translate: 0 0;
+    bottom: auto;
+    font-size: 13px;
+    height: 36px;
+    gap: 6px;
+    padding: 0 12px;
+  }
+  [data-intro="studio"] .sceneSwitch {
+    top: 12%;
+  }
+  .spectrumBio {
+    top: 47.7%;
+    width: 92%;
+    translate: 0 0;
+    left: 4%;
+    align-items: center;
+    text-align: center;
+  }
+  .handHello {
+    width: min(27vw, 12.4dvh);
+    margin: 0 0 -0.45em -43%;
+  }
+  .spectrumBio h1 {
+    font-size: min(21vw, 10.6dvh);
+    margin: 0;
+    line-height: 1.14;
+  }
+  .fieldTabs {
+    margin-top: min(2.6dvh, 5.3vw);
+    gap: clamp(12px, 4.45vw, 30px);
+  }
+  .fieldTabs button {
+    font-size: clamp(14px, 3.74vw, 20px);
+    min-height: 36px;
+    padding: 0 0 0.47em;
+  }
+  .spectrumBio [role="tabpanel"] {
+    margin-top: 1.7dvh;
+    font-size: clamp(16px, 3.8vw, 21px);
+    max-width: min(87vw, 25em);
+    line-height: 1.42;
+    min-height: 4.26em;
+    text-wrap: balance;
+  }
+  .heroLinks {
+    font-size: clamp(15px, 3.8vw, 20px);
+    gap: 3vw;
+    margin-top: 1.8dvh;
+  }
+  .heroLinks .seeWork,
+  .heroLinks .getResume {
+    padding: 0 1.08em;
+    min-height: clamp(44px, 5.7dvh, 62px);
+  }
+  .heroSocial {
+    padding: 0;
+    gap: 0;
+  }
+  .heroSocial a {
+    width: clamp(35px, 8.8vw, 49px);
+  }
+  .heroSocial svg {
+    width: 1.32em;
+    height: 1.32em;
+  }
+  [data-theme="light"] .spectrumHome {
+    background:
+      radial-gradient(
+        ellipse 100% 35% at 50% 25%,
+        #8ca6ed,
+        #d0e6ff 62%,
+        transparent 95%
+      ),
+      #f5f8ff;
+  }
+}
+@media (max-aspect-ratio: 91/100) and (max-height: 750px) {
+  .spectrumArt {
+    top: 26%;
+    width: min(118vw, 51dvh);
+  }
+  .spectrumBio {
+    top: 43.6%;
+  }
+  .sceneSwitch {
+    top: 34.5%;
+  }
+  .spectrumBio h1 {
+    font-size: min(20vw, 10.35dvh);
+  }
+  .fieldTabs {
+    margin-top: 1.7dvh;
+  }
+  .spectrumBio [role="tabpanel"] {
+    margin-top: 1.28dvh;
+    line-height: 1.36;
+    min-height: 4.08em;
+  }
+  .heroLinks {
+    margin-top: 1.35dvh;
+  }
+}
+@media (max-aspect-ratio: 91/100) and (max-height: 640px) {
+  .spectrumArt {
+    width: min(110vw, 46dvh);
+    top: 25%;
+  }
+  .spectrumBio {
+    top: 40.5%;
+  }
+  .handHello {
+    display: none;
+  }
+  .spectrumBio h1 {
+    font-size: 10.35dvh;
+  }
+  .fieldTabs {
+    margin-top: 1.8dvh;
+  }
+  .fieldTabs button {
+    min-height: 32px;
+  }
+}
+@media (max-aspect-ratio: 91/100) and (max-width: 360px) {
+  [data-intro="spectrum"] .studioNav nav {
+    gap: 3.65vw;
+  }
+  .fieldTabs {
+    gap: 3.1vw;
+  }
+  .fieldTabs button {
+    font-size: 13.5px;
+  }
+  .heroLinks {
+    gap: 9px;
+    font-size: 14px;
+  }
+  .heroLinks .getResume,
+  .heroLinks .seeWork {
+    padding: 0 0.94em;
+  }
+  .heroSocial a {
+    width: 32px;
+  }
+}

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { createTurntable } from "./turntable";
-import studioPortrait from "../assets/photos/studio.webp";
+import studioPortrait from "../assets/photos/shiyab-color.webp";
 import { createStage } from "./stage";
 import { createFilm } from "./film";
 import { work } from "./data";

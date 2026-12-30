@@ -46,8 +46,9 @@ const short = [
 ];
 function Header({ show }) {
   return <header className="studioNav">
-    <button className="signature" aria-label="Shiyab home" onClick={() => jump("home")}><Brand /></button>
+    <button className="signature" aria-label="Shiyab home" onClick={() => jump("home")}><Brand /><span className="headerName">Mohammad Shiyabuddeen</span></button>
     <nav aria-label="Main">
+      <span className="workStatus"><i aria-hidden="true"/>Open to work</span>
       <button onClick={() => jump("about")}>About</button>
       <button onClick={() => jump("projects")}>Work</button>
       <button onClick={() => jump("contact")}>Contact <ArrowUpRight size={19} strokeWidth={2}/></button>
